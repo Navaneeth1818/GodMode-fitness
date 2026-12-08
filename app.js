@@ -1,909 +1,1609 @@
-const EXERCISES_DB = [
-  // Chest
-  { name: "Flat Barbell Bench Press", muscle: "Chest" }, { name: "Incline Barbell Bench Press", muscle: "Chest" },
-  { name: "Decline Barbell Bench Press", muscle: "Chest" }, { name: "Flat Dumbbell Bench Press", muscle: "Chest" },
-  { name: "Incline Dumbbell Bench Press", muscle: "Chest" }, { name: "Decline Dumbbell Bench Press", muscle: "Chest" },
-  { name: "Machine Chest Press", muscle: "Chest" }, { name: "Incline Machine Chest Press", muscle: "Chest" },
-  { name: "Decline Machine Chest Press", muscle: "Chest" }, { name: "Smith Machine Flat Bench Press", muscle: "Chest" },
-  { name: "Smith Machine Incline Bench Press", muscle: "Chest" }, { name: "Pec Deck Fly", muscle: "Chest" },
-  { name: "Cable Crossover (High to Low)", muscle: "Chest" }, { name: "Cable Crossover (Low to High)", muscle: "Chest" },
-  { name: "Mid Cable Fly", muscle: "Chest" }, { name: "Single-Arm Cable Chest Press", muscle: "Chest" },
-  { name: "Flat Dumbbell Fly", muscle: "Chest" }, { name: "Incline Dumbbell Fly", muscle: "Chest" },
-  { name: "Weighted Chest Dips", muscle: "Chest" }, { name: "Bodyweight Chest Dips", muscle: "Chest" },
-  { name: "Push-Ups", muscle: "Chest" }, { name: "Incline Push-Ups", muscle: "Chest" },
-  { name: "Decline Push-Ups", muscle: "Chest" }, { name: "Dumbbell Pullover", muscle: "Chest" },
-  { name: "Svend / Plate Squeeze Press", muscle: "Chest" }, { name: "Landmine Chest Press", muscle: "Chest" },
-  { name: "Floor Dumbbell Press", muscle: "Chest" }, { name: "Iso-Lateral Chest Press", muscle: "Chest" },
-  // Back
-  { name: "Wide-Grip Lat Pulldown", muscle: "Back" }, { name: "Close-Grip Neutral Lat Pulldown", muscle: "Back" },
-  { name: "Reverse-Grip Lat Pulldown", muscle: "Back" }, { name: "Single-Arm Cable Pulldown", muscle: "Back" },
-  { name: "Seated Close-Grip Cable Row", muscle: "Back" }, { name: "Seated Wide-Grip Cable Row", muscle: "Back" },
-  { name: "Single-Arm Seated Cable Row", muscle: "Back" }, { name: "Chest-Supported T-Bar Row", muscle: "Back" },
-  { name: "Landmine T-Bar Row", muscle: "Back" }, { name: "Barbell Bent-Over Row", muscle: "Back" },
-  { name: "Pendlay Row", muscle: "Back" }, { name: "Yates Row", muscle: "Back" },
-  { name: "Single-Arm Dumbbell Row", muscle: "Back" }, { name: "Chest-Supported Dumbbell Row", muscle: "Back" },
-  { name: "Machine High Row", muscle: "Back" }, { name: "Machine Low Row", muscle: "Back" },
-  { name: "Straight-Arm Cable Pulldown", muscle: "Back" }, { name: "Pull-Ups", muscle: "Back" },
-  { name: "Weighted Pull-Ups", muscle: "Back" }, { name: "Chin-Ups", muscle: "Back" },
-  { name: "Assisted Pull-Up Machine", muscle: "Back" }, { name: "Barbell Shrugs", muscle: "Back" },
-  { name: "Dumbbell Shrugs", muscle: "Back" }, { name: "Smith Machine Shrugs", muscle: "Back" },
-  { name: "Cable Shrugs", muscle: "Back" }, { name: "Rack Pulls", muscle: "Back" },
-  { name: "Back Extensions", muscle: "Back" }, { name: "Meadows Row", muscle: "Back" },
-  { name: "Kroc Row", muscle: "Back" }, { name: "Seal Row", muscle: "Back" },
-  { name: "Lat Prayer (Cable)", muscle: "Back" }, { name: "Inverted Row", muscle: "Back" },
-  // Shoulders
-  { name: "Seated Dumbbell Overhead Press", muscle: "Shoulders" }, { name: "Standing Barbell Overhead Press", muscle: "Shoulders" },
-  { name: "Seated Barbell Overhead Press", muscle: "Shoulders" }, { name: "Smith Machine Shoulder Press", muscle: "Shoulders" },
-  { name: "Machine Shoulder Press", muscle: "Shoulders" }, { name: "Arnold Press", muscle: "Shoulders" },
-  { name: "Dumbbell Lateral Raise", muscle: "Shoulders" }, { name: "Seated Dumbbell Lateral Raise", muscle: "Shoulders" },
-  { name: "Leaning Dumbbell Lateral Raise", muscle: "Shoulders" }, { name: "Cable Lateral Raise", muscle: "Shoulders" },
-  { name: "Behind-Back Cable Lateral Raise", muscle: "Shoulders" }, { name: "Machine Lateral Raise", muscle: "Shoulders" },
-  { name: "Dumbbell Front Raise", muscle: "Shoulders" }, { name: "Cable Front Raise", muscle: "Shoulders" },
-  { name: "Plate Front Raise", muscle: "Shoulders" }, { name: "Reverse Pec Deck", muscle: "Shoulders" },
-  { name: "Bent-Over Dumbbell Rear Delt Fly", muscle: "Shoulders" }, { name: "Chest-Supported Rear Delt Fly", muscle: "Shoulders" },
-  { name: "Cable Face Pulls", muscle: "Shoulders" }, { name: "Cable Rear Delt Pull", muscle: "Shoulders" },
-  { name: "Barbell Upright Row", muscle: "Shoulders" }, { name: "Dumbbell Upright Row", muscle: "Shoulders" },
-  { name: "Cable Upright Row", muscle: "Shoulders" }, { name: "Landmine Shoulder Press", muscle: "Shoulders" },
-  { name: "Lu Raise", muscle: "Shoulders" }, { name: "6-Way Shoulder Raise", muscle: "Shoulders" },
-  // Legs
-  { name: "Barbell Back Squat", muscle: "Legs" }, { name: "High-Bar Squat", muscle: "Legs" },
-  { name: "Barbell Front Squat", muscle: "Legs" }, { name: "Smith Machine Squat", muscle: "Legs" },
-  { name: "Hack Squat Machine", muscle: "Legs" }, { name: "Reverse Hack Squat", muscle: "Legs" },
-  { name: "Pendulum Squat", muscle: "Legs" }, { name: "Belt Squat", muscle: "Legs" },
-  { name: "45-Degree Leg Press", muscle: "Legs" }, { name: "Horizontal Leg Press", muscle: "Legs" },
-  { name: "Single-Leg Press", muscle: "Legs" }, { name: "Goblet Squat", muscle: "Legs" },
-  { name: "Bulgarian Split Squat", muscle: "Legs" }, { name: "Dumbbell Walking Lunges", muscle: "Legs" },
-  { name: "Reverse Lunges", muscle: "Legs" }, { name: "Step-Ups", muscle: "Legs" },
-  { name: "Seated Leg Extension", muscle: "Legs" }, { name: "Single-Leg Extension", muscle: "Legs" },
-  { name: "Lying Hamstring Curl", muscle: "Legs" }, { name: "Seated Hamstring Curl", muscle: "Legs" },
-  { name: "Single-Leg Hamstring Curl", muscle: "Legs" }, { name: "Barbell Romanian Deadlift", muscle: "Legs" },
-  { name: "Dumbbell Romanian Deadlift", muscle: "Legs" }, { name: "Good Mornings", muscle: "Legs" },
-  { name: "Barbell Hip Thrust", muscle: "Legs" }, { name: "Machine Hip Thrust", muscle: "Legs" },
-  { name: "Hip Abduction Machine", muscle: "Legs" }, { name: "Hip Adduction Machine", muscle: "Legs" },
-  { name: "Standing Calf Raise", muscle: "Legs" }, { name: "Seated Calf Raise", muscle: "Legs" },
-  { name: "Leg Press Calf Raise", muscle: "Legs" }, { name: "Donkey Calf Raise", muscle: "Legs" },
-  // Biceps
-  { name: "Barbell Bicep Curl", muscle: "Biceps" }, { name: "EZ-Bar Bicep Curl", muscle: "Biceps" },
-  { name: "Alternating Dumbbell Curl", muscle: "Biceps" }, { name: "Simultaneous Dumbbell Curl", muscle: "Biceps" },
-  { name: "Incline Dumbbell Curl", muscle: "Biceps" }, { name: "Dumbbell Hammer Curl", muscle: "Biceps" },
-  { name: "Cross-Body Hammer Curl", muscle: "Biceps" }, { name: "Rope Cable Hammer Curl", muscle: "Biceps" },
-  { name: "Machine Preacher Curl", muscle: "Biceps" }, { name: "EZ-Bar Preacher Curl", muscle: "Biceps" },
-  { name: "Dumbbell Preacher Curl", muscle: "Biceps" }, { name: "Cable Straight-Bar Curl", muscle: "Biceps" },
-  { name: "Cable EZ-Bar Curl", muscle: "Biceps" }, { name: "Bayesian Cable Curl", muscle: "Biceps" },
-  { name: "Spider Curl", muscle: "Biceps" }, { name: "Concentration Curl", muscle: "Biceps" },
-  { name: "Reverse Barbell Curl", muscle: "Biceps" }, { name: "Reverse EZ-Bar Curl", muscle: "Biceps" },
-  { name: "Drag Curl", muscle: "Biceps" }, { name: "Zottman Curl", muscle: "Biceps" },
-  { name: "High Cable Curl", muscle: "Biceps" }, { name: "Chin-Up (Bicep Focus)", muscle: "Biceps" },
-  // Triceps
-  { name: "Cable Pushdown (Straight Bar)", muscle: "Triceps" }, { name: "Cable Pushdown (V-Bar)", muscle: "Triceps" },
-  { name: "Cable Rope Pushdown", muscle: "Triceps" }, { name: "Single-Arm Cable Pushdown", muscle: "Triceps" },
-  { name: "Overhead Cable Rope Extension", muscle: "Triceps" }, { name: "Overhead Cable Bar Extension", muscle: "Triceps" },
-  { name: "Single-Arm Overhead Cable Extension", muscle: "Triceps" }, { name: "EZ-Bar Skullcrushers", muscle: "Triceps" },
-  { name: "Dumbbell Skullcrushers", muscle: "Triceps" }, { name: "Seated Dumbbell Overhead Extension", muscle: "Triceps" },
-  { name: "Two-Hand Dumbbell Overhead Extension", muscle: "Triceps" }, { name: "Close-Grip Barbell Bench Press", muscle: "Triceps" },
-  { name: "Close-Grip Smith Bench Press", muscle: "Triceps" }, { name: "JM Press", muscle: "Triceps" },
-  { name: "Triceps Dip Machine", muscle: "Triceps" }, { name: "Bench Dips", muscle: "Triceps" },
-  { name: "Dumbbell Kickback", muscle: "Triceps" }, { name: "Cable Kickback", muscle: "Triceps" },
-  { name: "Tate Press", muscle: "Triceps" }, { name: "Diamond Push-Ups", muscle: "Triceps" },
-  // Core & Forearms
-  { name: "Cable Rope Crunch", muscle: "Core" }, { name: "Hanging Leg Raise", muscle: "Core" },
-  { name: "Hanging Knee Raise", muscle: "Core" }, { name: "Captain's Chair Leg Raise", muscle: "Core" },
-  { name: "Ab Wheel Rollout", muscle: "Core" }, { name: "Machine Ab Crunch", muscle: "Core" },
-  { name: "Decline Sit-Ups", muscle: "Core" }, { name: "Russian Twists", muscle: "Core" },
-  { name: "Cable Woodchoppers", muscle: "Core" }, { name: "Plank", muscle: "Core" },
-  { name: "Side Plank", muscle: "Core" }, { name: "Barbell Wrist Curl", muscle: "Forearms" },
-  { name: "Dumbbell Wrist Curl", muscle: "Forearms" }, { name: "Reverse Barbell Wrist Curl", muscle: "Forearms" },
-  { name: "Farmer's Walk", muscle: "Forearms" }, { name: "Dead Hang", muscle: "Forearms" }
+(() => {
+  const STORAGE_KEY = "ironlog_v3";
+  const PROFILE_KEY = "godmode_profile_v1";
+
+  const QUOTES = [
+    "Grind now, glow later.",
+    "Chasing goals, not perfection.",
+    "Confidence is built one rep at a time.",
+    "If you want to survive, you have to learn how to suffer.",
+    "When you feel like quitting, think about why you started.",
+    "Built in the dark, tested under the bar.",
+    "\"Yeah buddy! Lightweight baby!\" — Ronnie Coleman",
+    "\"Everybody wants to be a bodybuilder, but nobody wants to lift no heavy-ass weights.\" — Ronnie Coleman",
+    "\"Ain't nothin' to it but to do it.\" — Ronnie Coleman",
+    "\"Stop whining.\" — Arnold Schwarzenegger",
+    "\"The last three or four reps is what makes the muscle grow.\" — Arnold Schwarzenegger",
+    "Heavy iron doesn't care about excuses—show up and earn the frame.",
+    "Quiet discipline in the morning builds loud results all year.",
+    "Add a rep, add a plate, or shut up and execute."
+  ];
+
+const DEFAULT_EXERCISES = [
+  // CHEST (50)
+  { name: "Flat Barbell Bench Press", muscle: "Chest" },
+  { name: "Incline Barbell Bench Press", muscle: "Chest" },
+  { name: "Decline Barbell Bench Press", muscle: "Chest" },
+  { name: "Close-Grip Barbell Bench Press", muscle: "Chest" },
+  { name: "Paused Flat Barbell Bench Press", muscle: "Chest" },
+  { name: "Paused Incline Barbell Bench Press", muscle: "Chest" },
+  { name: "Flat Dumbbell Bench Press", muscle: "Chest" },
+  { name: "Incline Dumbbell Bench Press", muscle: "Chest" },
+  { name: "Decline Dumbbell Bench Press", muscle: "Chest" },
+  { name: "Neutral-Grip Dumbbell Bench Press", muscle: "Chest" },
+  { name: "Alternating Dumbbell Bench Press", muscle: "Chest" },
+  { name: "Single-Arm Dumbbell Floor Press", muscle: "Chest" },
+  { name: "Barbell Floor Press", muscle: "Chest" },
+  { name: "Dumbbell Floor Press", muscle: "Chest" },
+  { name: "Flat Dumbbell Fly", muscle: "Chest" },
+  { name: "Incline Dumbbell Fly", muscle: "Chest" },
+  { name: "Decline Dumbbell Fly", muscle: "Chest" },
+  { name: "Dumbbell Pullover", muscle: "Chest" },
+  { name: "Barbell Pullover", muscle: "Chest" },
+  { name: "Pec Deck Machine Fly", muscle: "Chest" },
+  { name: "Seated Chest Press Machine", muscle: "Chest" },
+  { name: "Incline Chest Press Machine", muscle: "Chest" },
+  { name: "Decline Chest Press Machine", muscle: "Chest" },
+  { name: "Plate-Loaded Chest Press", muscle: "Chest" },
+  { name: "Plate-Loaded Incline Press", muscle: "Chest" },
+  { name: "Plate-Loaded Decline Press", muscle: "Chest" },
+  { name: "High-to-Low Cable Fly", muscle: "Chest" },
+  { name: "Low-to-High Cable Fly", muscle: "Chest" },
+  { name: "Mid Cable Chest Fly", muscle: "Chest" },
+  { name: "Single-Arm Cable Chest Press", muscle: "Chest" },
+  { name: "Standing Cable Chest Press", muscle: "Chest" },
+  { name: "Cable Pullover", muscle: "Chest" },
+  { name: "Chest Dips", muscle: "Chest" },
+  { name: "Weighted Chest Dips", muscle: "Chest" },
+  { name: "Assisted Chest Dip Machine", muscle: "Chest" },
+  { name: "Standard Push-Up", muscle: "Chest" },
+  { name: "Wide-Grip Push-Up", muscle: "Chest" },
+  { name: "Diamond Push-Up", muscle: "Chest" },
+  { name: "Incline Push-Up", muscle: "Chest" },
+  { name: "Decline Push-Up", muscle: "Chest" },
+  { name: "Archer Push-Up", muscle: "Chest" },
+  { name: "Weighted Push-Up", muscle: "Chest" },
+  { name: "Smith Machine Flat Bench Press", muscle: "Chest" },
+  { name: "Smith Machine Incline Bench Press", muscle: "Chest" },
+  { name: "Smith Machine Decline Bench Press", muscle: "Chest" },
+  { name: "Landmine Squeeze Press", muscle: "Chest" },
+  { name: "Single-Arm Landmine Press", muscle: "Chest" },
+  { name: "Svend Press", muscle: "Chest" },
+  { name: "Hex Dumbbell Press", muscle: "Chest" },
+  { name: "Guillotine Bench Press", muscle: "Chest" },
+
+  // BACK (50)
+  { name: "Conventional Deadlift", muscle: "Back" },
+  { name: "Sumo Deadlift", muscle: "Back" },
+  { name: "Rack Pull", muscle: "Back" },
+  { name: "Block Pull", muscle: "Back" },
+  { name: "Barbell Bent-Over Row", muscle: "Back" },
+  { name: "Underhand Barbell Row (Yates)", muscle: "Back" },
+  { name: "Pendlay Row", muscle: "Back" },
+  { name: "Single-Arm Dumbbell Row", muscle: "Back" },
+  { name: "Chest-Supported Dumbbell Row", muscle: "Back" },
+  { name: "Incline Bench Dumbbell Row", muscle: "Back" },
+  { name: "Kroc Row", muscle: "Back" },
+  { name: "Seated Cable Row (V-Bar)", muscle: "Back" },
+  { name: "Seated Cable Row (Wide Grip)", muscle: "Back" },
+  { name: "Single-Arm Seated Cable Row", muscle: "Back" },
+  { name: "Wide-Grip Lat Pulldown", muscle: "Back" },
+  { name: "Close-Grip Lat Pulldown", muscle: "Back" },
+  { name: "Reverse-Grip Lat Pulldown", muscle: "Back" },
+  { name: "Neutral-Grip Lat Pulldown", muscle: "Back" },
+  { name: "Single-Arm Lat Pulldown", muscle: "Back" },
+  { name: "Straight-Arm Cable Pulldown", muscle: "Back" },
+  { name: "Pull-Ups", muscle: "Back" },
+  { name: "Chin-Ups", muscle: "Back" },
+  { name: "Neutral-Grip Pull-Ups", muscle: "Back" },
+  { name: "Weighted Pull-Ups", muscle: "Back" },
+  { name: "Weighted Chin-Ups", muscle: "Back" },
+  { name: "Assisted Pull-Up Machine", muscle: "Back" },
+  { name: "T-Bar Row", muscle: "Back" },
+  { name: "Chest-Supported T-Bar Row", muscle: "Back" },
+  { name: "Plate-Loaded High Row", muscle: "Back" },
+  { name: "Plate-Loaded Low Row", muscle: "Back" },
+  { name: "Plate-Loaded Iso-Lateral Row", muscle: "Back" },
+  { name: "Machine Pullover", muscle: "Back" },
+  { name: "Meadows Row", muscle: "Back" },
+  { name: "Landmine Row", muscle: "Back" },
+  { name: "Inverted Bodyweight Row", muscle: "Back" },
+  { name: "Barbell Shrug", muscle: "Back" },
+  { name: "Dumbbell Shrug", muscle: "Back" },
+  { name: "Trap Bar Shrug", muscle: "Back" },
+  { name: "Cable Shrug", muscle: "Back" },
+  { name: "Smith Machine Shrug", muscle: "Back" },
+  { name: "Back Extension (Roman Chair)", muscle: "Back" },
+  { name: "Weighted Back Extension", muscle: "Back" },
+  { name: "Good Morning", muscle: "Back" },
+  { name: "Seated Good Morning", muscle: "Back" },
+  { name: "Seal Row", muscle: "Back" },
+  { name: "Helms Row", muscle: "Back" },
+  { name: "Gorilla Row", muscle: "Back" },
+  { name: "Renegade Row", muscle: "Back" },
+  { name: "Smith Machine Row", muscle: "Back" },
+  { name: "Behind-the-Back Cable Shrug", muscle: "Back" },
+
+  // SHOULDERS (50)
+  { name: "Overhead Barbell Press (OHP)", muscle: "Shoulders" },
+  { name: "Seated Barbell Overhead Press", muscle: "Shoulders" },
+  { name: "Push Press", muscle: "Shoulders" },
+  { name: "Behind-the-Neck Barbell Press", muscle: "Shoulders" },
+  { name: "Seated Dumbbell Shoulder Press", muscle: "Shoulders" },
+  { name: "Standing Dumbbell Shoulder Press", muscle: "Shoulders" },
+  { name: "Arnold Dumbbell Press", muscle: "Shoulders" },
+  { name: "Single-Arm Dumbbell Shoulder Press", muscle: "Shoulders" },
+  { name: "Machine Shoulder Press", muscle: "Shoulders" },
+  { name: "Plate-Loaded Shoulder Press", muscle: "Shoulders" },
+  { name: "Smith Machine Overhead Press", muscle: "Shoulders" },
+  { name: "Dumbbell Lateral Raise", muscle: "Shoulders" },
+  { name: "Seated Dumbbell Lateral Raise", muscle: "Shoulders" },
+  { name: "Leaning Dumbbell Lateral Raise", muscle: "Shoulders" },
+  { name: "Cable Lateral Raise", muscle: "Shoulders" },
+  { name: "Behind-the-Back Cable Lateral Raise", muscle: "Shoulders" },
+  { name: "Machine Lateral Raise", muscle: "Shoulders" },
+  { name: "Dumbbell Front Raise", muscle: "Shoulders" },
+  { name: "Barbell Front Raise", muscle: "Shoulders" },
+  { name: "Plate Front Raise", muscle: "Shoulders" },
+  { name: "Cable Front Raise", muscle: "Shoulders" },
+  { name: "Rope Front Raise", muscle: "Shoulders" },
+  { name: "Reverse Pec Deck Fly", muscle: "Shoulders" },
+  { name: "Bent-Over Dumbbell Rear Delt Fly", muscle: "Shoulders" },
+  { name: "Chest-Supported Rear Delt Fly", muscle: "Shoulders" },
+  { name: "Incline Bench Rear Delt Row", muscle: "Shoulders" },
+  { name: "Cable Rear Delt Fly", muscle: "Shoulders" },
+  { name: "High Cable Face Pull", muscle: "Shoulders" },
+  { name: "Rope Face Pull", muscle: "Shoulders" },
+  { name: "Barbell Upright Row", muscle: "Shoulders" },
+  { name: "EZ-Bar Upright Row", muscle: "Shoulders" },
+  { name: "Dumbbell Upright Row", muscle: "Shoulders" },
+  { name: "Cable Upright Row", muscle: "Shoulders" },
+  { name: "Lu Raise (Full Raise)", muscle: "Shoulders" },
+  { name: "Y-Raise on Incline Bench", muscle: "Shoulders" },
+  { name: "Cuban Press", muscle: "Shoulders" },
+  { name: "Z-Press", muscle: "Shoulders" },
+  { name: "Landmine Shoulder Press", muscle: "Shoulders" },
+  { name: "Pike Push-Up", muscle: "Shoulders" },
+  { name: "Handstand Push-Up", muscle: "Shoulders" },
+  { name: "Scaption Dumbbell Raise", muscle: "Shoulders" },
+  { name: "Single-Arm Cable Y-Raise", muscle: "Shoulders" },
+  { name: "Seated Cable Lateral Raise", muscle: "Shoulders" },
+  { name: "Dumbbell External Rotation", muscle: "Shoulders" },
+  { name: "Cable External Rotation", muscle: "Shoulders" },
+  { name: "Plate Overhead Carry", muscle: "Shoulders" },
+  { name: "Dumbbell Overhead Carry", muscle: "Shoulders" },
+  { name: "Bus Driver (Plate Hold)", muscle: "Shoulders" },
+  { name: "Rear Delt Cable Pull", muscle: "Shoulders" },
+  { name: "6-Ways Shoulder Complex", muscle: "Shoulders" },
+
+  // LEGS (55)
+  { name: "Barbell Back Squat", muscle: "Legs" },
+  { name: "High-Bar Barbell Squat", muscle: "Legs" },
+  { name: "Low-Bar Barbell Squat", muscle: "Legs" },
+  { name: "Barbell Front Squat", muscle: "Legs" },
+  { name: "Box Squat", muscle: "Legs" },
+  { name: "Pause Squat", muscle: "Legs" },
+  { name: "Safety Squat Bar (SSB) Squat", muscle: "Legs" },
+  { name: "Goblet Squat", muscle: "Legs" },
+  { name: "Dumbbell Front Squat", muscle: "Legs" },
+  { name: "Smith Machine Squat", muscle: "Legs" },
+  { name: "Hack Squat Machine", muscle: "Legs" },
+  { name: "Reverse Hack Squat", muscle: "Legs" },
+  { name: "Pendulum Squat", muscle: "Legs" },
+  { name: "Belt Squat", muscle: "Legs" },
+  { name: "45-Degree Leg Press", muscle: "Legs" },
+  { name: "Horizontal Leg Press", muscle: "Legs" },
+  { name: "Single-Leg Press", muscle: "Legs" },
+  { name: "Seated Leg Extension", muscle: "Legs" },
+  { name: "Single-Leg Extension", muscle: "Legs" },
+  { name: "Lying Leg Curl", muscle: "Legs" },
+  { name: "Seated Leg Curl", muscle: "Legs" },
+  { name: "Standing Leg Curl", muscle: "Legs" },
+  { name: "Single-Leg Lying Curl", muscle: "Legs" },
+  { name: "Romanian Deadlift (RDL)", muscle: "Legs" },
+  { name: "Dumbbell Romanian Deadlift", muscle: "Legs" },
+  { name: "Stiff-Leg Deadlift", muscle: "Legs" },
+  { name: "Single-Leg Romanian Deadlift", muscle: "Legs" },
+  { name: "Trap Bar Deadlift", muscle: "Legs" },
+  { name: "Bulgarian Split Squat (Barbell)", muscle: "Legs" },
+  { name: "Bulgarian Split Squat (Dumbbell)", muscle: "Legs" },
+  { name: "Walking Dumbbell Lunge", muscle: "Legs" },
+  { name: "Reverse Dumbbell Lunge", muscle: "Legs" },
+  { name: "Forward Barbell Lunge", muscle: "Legs" },
+  { name: "Lateral Lunge / Cossack Squat", muscle: "Legs" },
+  { name: "Step-Up (Dumbbell)", muscle: "Legs" },
+  { name: "Step-Up (Barbell)", muscle: "Legs" },
+  { name: "Sissy Squat", muscle: "Legs" },
+  { name: "Nordic Hamstring Curl", muscle: "Legs" },
+  { name: "Barbell Hip Thrust", muscle: "Legs" },
+  { name: "Machine Hip Thrust", muscle: "Legs" },
+  { name: "Smith Machine Hip Thrust", muscle: "Legs" },
+  { name: "Glute Bridge", muscle: "Legs" },
+  { name: "Cable Pull-Through", muscle: "Legs" },
+  { name: "Hip Abduction Machine", muscle: "Legs" },
+  { name: "Hip Adduction Machine", muscle: "Legs" },
+  { name: "Standing Calf Raise Machine", muscle: "Legs" },
+  { name: "Seated Calf Raise Machine", muscle: "Legs" },
+  { name: "Leg Press Calf Raise", muscle: "Legs" },
+  { name: "Smith Machine Calf Raise", muscle: "Legs" },
+  { name: "Donkey Calf Raise", muscle: "Legs" },
+  { name: "Single-Leg Standing Calf Raise", muscle: "Legs" },
+  { name: "Wall Sit", muscle: "Legs" },
+  { name: "Spanish Squat", muscle: "Legs" },
+  { name: "Curtsy Lunge", muscle: "Legs" },
+  { name: "Glute Ham Raise (GHR)", muscle: "Legs" },
+
+  // ARMS (50)
+  { name: "Barbell Bicep Curl", muscle: "Arms" },
+  { name: "EZ-Bar Bicep Curl", muscle: "Arms" },
+  { name: "Wide-Grip EZ-Bar Curl", muscle: "Arms" },
+  { name: "Close-Grip EZ-Bar Curl", muscle: "Arms" },
+  { name: "Standing Dumbbell Bicep Curl", muscle: "Arms" },
+  { name: "Alternating Dumbbell Curl", muscle: "Arms" },
+  { name: "Dumbbell Hammer Curl", muscle: "Arms" },
+  { name: "Cross-Body Hammer Curl", muscle: "Arms" },
+  { name: "Incline Dumbbell Curl", muscle: "Arms" },
+  { name: "Seated Dumbbell Curl", muscle: "Arms" },
+  { name: "Concentration Curl", muscle: "Arms" },
+  { name: "Preacher Curl (EZ-Bar)", muscle: "Arms" },
+  { name: "Preacher Curl (Dumbbell)", muscle: "Arms" },
+  { name: "Preacher Curl Machine", muscle: "Arms" },
+  { name: "Spider Curl", muscle: "Arms" },
+  { name: "Cable Bicep Curl (Straight Bar)", muscle: "Arms" },
+  { name: "Cable Bicep Curl (EZ Attachment)", muscle: "Arms" },
+  { name: "Cable Rope Hammer Curl", muscle: "Arms" },
+  { name: "Single-Arm Cable Curl", muscle: "Arms" },
+  { name: "High Cable Curl (Double Bicep)", muscle: "Arms" },
+  { name: "Bayesian Cable Curl", muscle: "Arms" },
+  { name: "Reverse Barbell Curl", muscle: "Arms" },
+  { name: "Reverse EZ-Bar Curl", muscle: "Arms" },
+  { name: "Reverse Cable Curl", muscle: "Arms" },
+  { name: "Zottman Curl", muscle: "Arms" },
+  { name: "Cable Rope Tricep Pushdown", muscle: "Arms" },
+  { name: "Straight-Bar Tricep Pushdown", muscle: "Arms" },
+  { name: "V-Bar Tricep Pushdown", muscle: "Arms" },
+  { name: "Reverse-Grip Tricep Pushdown", muscle: "Arms" },
+  { name: "Single-Arm Cable Tricep Pushdown", muscle: "Arms" },
+  { name: "Overhead Cable Tricep Extension (Rope)", muscle: "Arms" },
+  { name: "Overhead Cable Tricep Extension (Bar)", muscle: "Arms" },
+  { name: "Single-Arm Overhead Cable Extension", muscle: "Arms" },
+  { name: "Skullcrushers (EZ-Bar)", muscle: "Arms" },
+  { name: "Skullcrushers (Barbell)", muscle: "Arms" },
+  { name: "Dumbbell Skullcrushers", muscle: "Arms" },
+  { name: "Incline EZ-Bar Skullcrushers", muscle: "Arms" },
+  { name: "JM Press", muscle: "Arms" },
+  { name: "Two-Hand Dumbbell Overhead Tricep Extension", muscle: "Arms" },
+  { name: "Single-Dumbbell Overhead Tricep Extension", muscle: "Arms" },
+  { name: "Dumbbell Kickback", muscle: "Arms" },
+  { name: "Cable Kickback", muscle: "Arms" },
+  { name: "Tricep Dip Machine", muscle: "Arms" },
+  { name: "Bench Dip", muscle: "Arms" },
+  { name: "Tate Press", muscle: "Arms" },
+  { name: "Barbell Wrist Curl", muscle: "Arms" },
+  { name: "Barbell Reverse Wrist Curl", muscle: "Arms" },
+  { name: "Dumbbell Wrist Curl", muscle: "Arms" },
+  { name: "Farmer's Walk / Carry", muscle: "Arms" },
+  { name: "Plate Pinch Hold", muscle: "Arms" },
+
+  // CORE (45)
+  { name: "Hanging Leg Raise", muscle: "Core" },
+  { name: "Hanging Knee Raise", muscle: "Core" },
+  { name: "Captain's Chair Leg Raise", muscle: "Core" },
+  { name: "Captain's Chair Knee Raise", muscle: "Core" },
+  { name: "Cable Crunch (Kneeling Rope)", muscle: "Core" },
+  { name: "Cable Woodchopper (High to Low)", muscle: "Core" },
+  { name: "Cable Woodchopper (Low to High)", muscle: "Core" },
+  { name: "Ab Crunch Machine", muscle: "Core" },
+  { name: "Ab Wheel Rollout (Kneeling)", muscle: "Core" },
+  { name: "Ab Wheel Rollout (Standing)", muscle: "Core" },
+  { name: "Barbell Rollout", muscle: "Core" },
+  { name: "Decline Sit-Up", muscle: "Core" },
+  { name: "Weighted Decline Sit-Up", muscle: "Core" },
+  { name: "Standard Crunch", muscle: "Core" },
+  { name: "Bicycle Crunch", muscle: "Core" },
+  { name: "Reverse Crunch", muscle: "Core" },
+  { name: "V-Up", muscle: "Core" },
+  { name: "Toe-to-Bar", muscle: "Core" },
+  { name: "L-Sit Hold", muscle: "Core" },
+  { name: "Front Plank", muscle: "Core" },
+  { name: "Weighted Plank", muscle: "Core" },
+  { name: "RKC Plank", muscle: "Core" },
+  { name: "Side Plank", muscle: "Core" },
+  { name: "Pallof Press (Cable)", muscle: "Core" },
+  { name: "Pallof Press (Band)", muscle: "Core" },
+  { name: "Russian Twist", muscle: "Core" },
+  { name: "Weighted Russian Twist", muscle: "Core" },
+  { name: "Dead Bug", muscle: "Core" },
+  { name: "Bird Dog", muscle: "Core" },
+  { name: "Hollow Body Hold", muscle: "Core" },
+  { name: "Mountain Climbers", muscle: "Core" },
+  { name: "Flutter Kicks", muscle: "Core" },
+  { name: "Scissor Kicks", muscle: "Core" },
+  { name: "Dragon Flag", muscle: "Core" },
+  { name: "Windshield Wipers", muscle: "Core" },
+  { name: "Landmine Rotation", muscle: "Core" },
+  { name: "Suitcase Carry (Dumbbell)", muscle: "Core" },
+  { name: "Suitcase Carry (Kettlebell)", muscle: "Core" },
+  { name: "Sandbag Bear Hug Carry", muscle: "Core" },
+  { name: "Decline Twist", muscle: "Core" },
+  { name: "Stability Ball Pike", muscle: "Core" },
+  { name: "Stability Ball Rollout", muscle: "Core" },
+  { name: "Seated Leg Tuck", muscle: "Core" },
+  { name: "Cross-Body Mountain Climber", muscle: "Core" },
+  { name: "Vacuum Hold", muscle: "Core" }
 ];
 
-const VIBES = {
-  overload: [
-    "Beat last week's log by 1 rep or 2.5 kg. Progressive overload compounds.",
-    "Off-day energy still counts: hit solid working reps and keep momentum alive.",
-    "Every completed set across every split builds your real lift history."
-  ],
-  size: [
-    "Thick upper back, wide shoulders, broad chest—build the frame one clean set at a time.",
-    "Swap exercises smartly when needed—consistency beats rigid dogma every time.",
-    "Heavy controlled reps create dense mass without chasing unnecessary fluff."
-  ],
-  focus: [
-    "Tap PR or Last Session only when you want details—keep your eyes on the bar.",
-    "One set at a time. Breathe, brace, and execute.",
-    "Show up even on low-energy days. Momentum beats mood."
-  ]
-};
-
-const TYPES = ["N", "W", "D", "S", "M", "F"];
-let currentVibe = "overload";
-let quoteIdx = 0;
-
-let db = JSON.parse(localStorage.getItem("ironlog_v3") || "null") || {
-  programs: [],
-  history: [],
-  customEx: [],
-  active: null
-};
-
-let activeProgId = null;
-let activeSplitId = null;
-let pickerMode = "split";
-let swapTargetIdx = null;
-let pickerReturnTab = "programs";
-let muscleFilter = "All";
-let pickerSearchTimer = null;
-let dirMuscleFilter = "All";
-let restTimer = null;
-let restLeft = 0;
-let clockTimer = null;
-
-function persist() {
-  localStorage.setItem("ironlog_v3", JSON.stringify(db));
-}
-
-function switchTab(tab) {
-  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  const view = document.getElementById("view-" + tab);
-  if (!view) return;
-  view.classList.add("active");
-  const navTab = tab === "split-editor" ? "programs" : tab === "picker" ? pickerReturnTab === "split-editor" ? "programs" : "workout" : tab;
-  const navButton = document.querySelector(`.nav-btn[data-tab="${navTab}"]`);
-  if (navButton) navButton.classList.add("active");
-
-  document.getElementById("mini-workout").style.display = (db.active && tab !== "workout") ? "flex" : "none";
-
-  if (tab === "home") renderHome();
-  if (tab === "programs") renderPrograms();
-  if (tab === "workout") renderActiveWorkout();
-  if (tab === "exercises") renderDirectory();
-  if (tab === "stats" && window.GODMODE_STATS) window.GODMODE_STATS.render();
-}
-
-function getExerciseSessions(exName) {
-  const list = [];
-  for (let i = db.history.length - 1; i >= 0; i--) {
-    const w = db.history[i];
-    const ex = (w.exercises || []).find(e => e.name.toLowerCase() === exName.toLowerCase());
-    if (ex && ex.sets && ex.sets.length) {
-      list.push({ date: w.date, workoutName: w.name, sets: ex.sets });
-    }
-  }
-  return list;
-}
-
-function getPRInfo(exName) {
-  let bestWeight = 0, bestSet = null, bestDate = null;
-  db.history.forEach(w => {
-    (w.exercises || []).forEach(ex => {
-      if (ex.name.toLowerCase() === exName.toLowerCase()) {
-        (ex.sets || []).forEach(s => {
-          const wt = +s.weight || 0;
-          if (wt > bestWeight) {
-            bestWeight = wt;
-            bestSet = s;
-            bestDate = w.date;
-          }
-        });
-      }
-    });
-  });
-  return { bestWeight, bestSet, bestDate };
-}
-
-function formatSetsDetail(sets) {
-  return sets.map((s, i) => `Set ${i + 1} [${s.type || "N"}]: ${s.weight || 0} kg × ${s.reps || 0} reps`).join("<br>");
-}
-
-function toggleDetail(id, btn) {
-  const box = document.getElementById(id);
-  if (!box) return;
-  const isOpen = box.classList.toggle("show");
-  if (btn) btn.classList.toggle("open", isOpen);
-}
-
-function setVibe(v) {
-  currentVibe = v;
-  quoteIdx = 0;
-  document.querySelectorAll(".vibe-chip").forEach(c => c.classList.toggle("active", c.dataset.vibe === v));
-  renderQuote();
-}
-
-function nextQuote() {
-  quoteIdx = (quoteIdx + 1) % VIBES[currentVibe].length;
-  renderQuote();
-}
-
-function renderQuote() {
-  document.getElementById("home-quote").textContent = `"${VIBES[currentVibe][quoteIdx]}"`;
-}
-
-function quickStartLatest() {
-  for (const p of db.programs) {
-    if (p.splits.length) return startSplit(p.id, p.splits[0].id);
-  }
-  switchTab("programs");
-}
-
-function renderHome() {
-  renderQuote();
-  const sessions = db.history.length;
-  const vol = db.history.reduce((a, b) => a + (b.volume || 0), 0);
-  const prs = db.history.reduce((a, b) => a + (b.prs || 0), 0);
-  document.getElementById("kpi-sessions").textContent = sessions;
-  document.getElementById("kpi-vol").textContent = vol >= 1000 ? (vol / 1000).toFixed(1) + "k kg" : vol + " kg";
-  document.getElementById("kpi-prs").textContent = prs;
-
-  const splits = [];
-  db.programs.forEach(p => p.splits.forEach(s => splits.push({ p, s })));
-  document.getElementById("home-splits").innerHTML = splits.length
-    ? splits.map(({ p, s }) => `
-        <div class="list-divider" style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div style="font-weight:700; font-size:0.9rem;">${s.name}</div>
-            <div class="muted">${p.name} • ${s.exercises.map(x => x.name).join(", ") || "Empty"}</div>
-          </div>
-          <button class="glass-primary btn-sm" style="width:auto; flex-shrink:0;" onclick="startSplit('${p.id}','${s.id}')">▶ Start</button>
-        </div>
-      `).join("")
-    : `<p class="muted">No splits yet. Tap <strong>+ Build</strong> to create your program & split days.</p>`;
-
-  document.getElementById("home-recent").innerHTML = db.history.length
-    ? db.history.slice(-4).reverse().map(h => {
-        const swapNote = h.swaps && h.swaps.length ? `<div class="swap-note">↻ Swapped: ${h.swaps.join(", ")}</div>` : "";
-        return `
-          <div class="list-divider">
-            <div style="display:flex; justify-content:space-between;">
-              <strong style="font-size:0.88rem;">${h.name}</strong>
-              <span class="muted">${new Date(h.date).toLocaleDateString()}</span>
-            </div>
-            <div class="muted">${fmtClock(h.duration)} • ${h.volume} kg • ${h.prs || 0} PRs</div>
-            ${swapNote}
-          </div>
-        `;
-      }).join("")
-    : `<p class="muted">Completed sessions will show here.</p>`;
-}
-
-function createProgram() {
-  const inp = document.getElementById("prog-input");
-  const name = inp.value.trim();
-  if (!name) return;
-  db.programs.push({ id: "p_" + Date.now(), name, splits: [] });
-  inp.value = "";
-  persist();
-  renderPrograms();
-}
-
-function deleteProgram(pid) {
-  if (!confirm("Delete program?")) return;
-  db.programs = db.programs.filter(p => p.id !== pid);
-  persist();
-  renderPrograms();
-}
-
-function addSplit(pid) {
-  const p = db.programs.find(x => x.id === pid);
-  if (!p) return;
-  const s = { id: "s_" + Date.now(), name: `Day ${p.splits.length + 1}`, exercises: [] };
-  p.splits.push(s);
-  persist();
-  renderPrograms();
-  openSplitEditorPage(pid, s.id);
-}
-
-function renderPrograms() {
-  const box = document.getElementById("programs-list");
-  if (!db.programs.length) {
-    box.innerHTML = `<div class="glass-card"><p class="muted">Clean slate. Create a program above, then add Day splits inside it. Live exercise swaps won't alter your saved split blueprint.</p></div>`;
-    return;
-  }
-  box.innerHTML = db.programs.map(p => `
-    <div class="glass-card">
-      <div class="card-head">
-        <div class="card-title">📁 ${p.name}</div>
-        <div style="display:flex; gap:5px;">
-          <button class="glass-btn btn-sm" onclick="addSplit('${p.id}')">+ Split Day</button>
-          <button class="glass-danger btn-sm" onclick="deleteProgram('${p.id}')">✕</button>
-        </div>
-      </div>
-      ${p.splits.length ? p.splits.map(s => `
-        <div class="split-subcard" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <div style="font-weight:700; font-size:0.88rem;">${s.name}</div>
-            <div class="muted">${s.exercises.map(e => e.name).join(" • ") || "No exercises yet"}</div>
-          </div>
-          <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button class="glass-btn btn-sm" onclick="openSplitEditorPage('${p.id}','${s.id}')">Edit</button>
-            <button class="glass-primary btn-sm" style="width:auto;" onclick="startSplit('${p.id}','${s.id}')">▶</button>
-          </div>
-        </div>
-      `).join("") : `<p class="muted">No split days yet.</p>`}
-    </div>
-  `).join("");
-}
-
-function openSplitEditorPage(pid, sid) {
-  activeProgId = pid;
-  activeSplitId = sid;
-  const p = db.programs.find(x => x.id === pid);
-  const s = p && p.splits.find(x => x.id === sid);
-  if (!p || !s) return;
-  document.getElementById("split-sheet-title").textContent = p.name;
-  document.getElementById("split-name-inp").value = s.name;
-  renderSplitSheet();
-  switchTab("split-editor");
-  window.scrollTo(0, 0);
-}
-
-function closeSplitEditor() {
-  persist();
-  switchTab("programs");
-  renderPrograms();
-  renderHome();
-}
-
-function onSplitNameInput(val) {
-  const s = getCurrentSplit();
-  if (s) { s.name = val; persist(); }
-}
-
-function getCurrentSplit() {
-  const p = db.programs.find(x => x.id === activeProgId);
-  return p ? p.splits.find(x => x.id === activeSplitId) : null;
-}
-
-function renderSplitSheet() {
-  const s = getCurrentSplit();
-  const box = document.getElementById("split-ex-box");
-  if (!box) return;
-  if (!s || !s.exercises.length) {
-    box.innerHTML = `<p class="muted" style="margin-bottom:8px;">No exercises in this split yet.</p>`;
-    return;
-  }
-  box.innerHTML = s.exercises.map((ex, ei) => `
-    <div class="split-subcard">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <strong style="font-size:0.86rem;">${ex.name}</strong>
-        <button class="glass-danger btn-sm" onclick="delSplitEx(${ei})">Remove</button>
-      </div>
-      ${ex.sets.map((st, si) => `
-        <div style="display:grid; grid-template-columns:38px 1fr 1fr 32px; gap:5px; margin-bottom:5px; align-items:center;">
-          <button class="badge-type t-${st.type}" onclick="cycleSplitType(${ei},${si})">${st.type}</button>
-          <input type="number" step="any" placeholder="kg" value="${st.weight}" oninput="editSplitSet(${ei},${si},'weight',this.value)" />
-          <input type="number" placeholder="reps" value="${st.reps}" oninput="editSplitSet(${ei},${si},'reps',this.value)" />
-          <button class="glass-danger btn-sm" onclick="delSplitSet(${ei},${si})">✕</button>
-        </div>
-      `).join("")}
-      <button class="glass-btn btn-sm" style="width:100%; margin-top:3px;" onclick="addSplitSet(${ei})">+ Set</button>
-    </div>
-  `).join("");
-}
-
-function cycleSplitType(ei, si) {
-  const st = getCurrentSplit().exercises[ei].sets[si];
-  st.type = TYPES[(TYPES.indexOf(st.type) + 1) % TYPES.length];
-  persist();
-  renderSplitSheet();
-}
-
-function editSplitSet(ei, si, k, v) {
-  getCurrentSplit().exercises[ei].sets[si][k] = v;
-  persist();
-}
-
-function addSplitSet(ei) {
-  const sets = getCurrentSplit().exercises[ei].sets;
-  const prev = sets[sets.length - 1] || { type: "N", weight: "", reps: "8" };
-  sets.push({ ...prev });
-  persist();
-  renderSplitSheet();
-}
-
-function delSplitSet(ei, si) {
-  getCurrentSplit().exercises[ei].sets.splice(si, 1);
-  persist();
-  renderSplitSheet();
-}
-
-function delSplitEx(ei) {
-  getCurrentSplit().exercises.splice(ei, 1);
-  persist();
-  renderSplitSheet();
-}
-
-function openPicker(mode, idx = null) {
-  pickerMode = mode;
-  swapTargetIdx = idx;
-  pickerReturnTab = mode === "split" ? "split-editor" : "workout";
-  muscleFilter = "All";
-  clearTimeout(pickerSearchTimer);
-  pickerSearchTimer = null;
-  document.getElementById("picker-heading").textContent =
-    mode === "swap" ? "Swap Exercise for Today" : "Exercise Library (200+)";
-  document.getElementById("pick-search").value = "";
-  renderMuscleChips();
-  renderPickerList();
-  switchTab("picker");
-  window.scrollTo(0, 0);
-  setTimeout(() => document.getElementById("pick-search").focus(), 40);
-}
-
-function closePicker() {
-  clearTimeout(pickerSearchTimer);
-  pickerSearchTimer = null;
-  if (pickerReturnTab === "split-editor") renderSplitSheet();
-  switchTab(pickerReturnTab);
-  window.scrollTo(0, 0);
-}
-
-function renderMuscleChips() {
-  const list = ["All", "Chest", "Back", "Shoulders", "Legs", "Biceps", "Triceps", "Core", "Forearms", "Custom"];
-  document.getElementById("pick-muscles").innerHTML = list.map(m => `
-    <button class="btn-sm ${muscleFilter === m ? 'glass-primary' : 'glass-btn'}" style="width:auto; flex-shrink:0;" onclick="muscleFilter='${m}'; renderMuscleChips(); renderPickerList();">${m}</button>
-  `).join("");
-}
-
-function debouncedPickerRender() {
-  clearTimeout(pickerSearchTimer);
-  pickerSearchTimer = setTimeout(renderPickerList, 120);
-}
-
-function renderPickerList() {
-  const listEl = document.getElementById("pick-list");
-  if (!listEl) return;
-
-  const q = (document.getElementById("pick-search")?.value || "").trim().toLowerCase();
-  const activeMuscle = muscleFilter || "All";
-  const source = [...db.customEx, ...EXERCISES_DB];
-  const filtered = source.filter((item) => {
-    const name = typeof item === "string" ? item : (item.name || "");
-    const muscle = typeof item === "string" ? "" : (item.muscle || "");
-    const matchesMuscle = activeMuscle === "All" || muscle.toLowerCase() === activeMuscle.toLowerCase();
-    const matchesQuery = !q || name.toLowerCase().includes(q) || muscle.toLowerCase().includes(q);
-    return matchesMuscle && matchesQuery;
-  });
-
-  const slice = filtered.slice(0, 35);
-  if (!slice.length) {
-    listEl.innerHTML = `<div class="muted" style="padding:12px 6px;">No matching exercises. Add a custom one below.</div>`;
-    return;
-  }
-
-  const frag = document.createDocumentFragment();
-  slice.forEach((item) => {
-    const name = typeof item === "string" ? item : (item.name || "Lift");
-    const muscle = typeof item === "string" ? "General" : (item.muscle || "General");
-    const row = document.createElement("div");
-    row.className = "pick-row";
-
-    const nameLabel = document.createElement("span");
-    const strong = document.createElement("strong");
-    strong.textContent = name;
-    nameLabel.appendChild(strong);
-    row.appendChild(nameLabel);
-
-    const muscleLabel = document.createElement("span");
-    muscleLabel.className = "muted";
-    muscleLabel.textContent = muscle;
-    row.appendChild(muscleLabel);
-
-    row.onclick = () => addPickedEx(name, muscle);
-    frag.appendChild(row);
-  });
-
-  listEl.innerHTML = "";
-  listEl.appendChild(frag);
-
-  if (filtered.length > 35) {
-    const note = document.createElement("div");
-    note.className = "muted";
-    note.style.padding = "8px";
-    note.textContent = `Showing top 35 of ${filtered.length} — type in search to filter.`;
-    listEl.appendChild(note);
-  }
-}
-
-function createCustomEx() {
-  const inp = document.getElementById("custom-ex-inp");
-  const name = inp.value.trim();
-  if (!name) return;
-  db.customEx.unshift({ name, muscle: "Custom" });
-  inp.value = "";
-  persist();
-  addPickedEx(name, "Custom");
-}
-
-function buildSetsFromHistory(exName, fallbackSets = null) {
-  const sessions = getExerciseSessions(exName);
-  const lastSets = sessions.length ? sessions[0].sets : [];
-  if (fallbackSets && fallbackSets.length) {
-    return fallbackSets.map((st, i) => ({
-      type: st.type || "N",
-      weight: st.weight !== "" ? st.weight : (lastSets[i] ? lastSets[i].weight : ""),
-      reps: st.reps !== "" ? st.reps : (lastSets[i] ? lastSets[i].reps : ""),
-      done: false
-    }));
-  }
-  if (lastSets.length) {
-    return lastSets.map(p => ({ type: p.type || "N", weight: p.weight, reps: p.reps, done: false }));
-  }
-  return [{ type: "N", weight: "", reps: "", done: false }, { type: "N", weight: "", reps: "", done: false }, { type: "N", weight: "", reps: "", done: false }];
-}
-
-function addPickedEx(name, muscle) {
-  if (pickerMode === "split") {
-    const s = getCurrentSplit();
-    if (!s) return;
-    s.exercises.push({
-      name, muscle,
-      sets: [{ type: "N", weight: "", reps: "8" }, { type: "N", weight: "", reps: "8" }, { type: "N", weight: "", reps: "8" }]
-    });
-    persist();
-    closePicker();
-  } else if (pickerMode === "workout" && db.active) {
-    db.active.exercises.push({
-      plannedName: null,
-      name, muscle,
-      sets: buildSetsFromHistory(name)
-    });
-    persist();
-    closePicker();
-    renderActiveWorkout();
-  } else if (pickerMode === "swap" && db.active && swapTargetIdx !== null) {
-    const target = db.active.exercises[swapTargetIdx];
-    const originalPlan = target.plannedName || target.name;
-    db.active.exercises[swapTargetIdx] = {
-      plannedName: originalPlan,
-      name,
-      muscle,
-      sets: buildSetsFromHistory(name)
+  function createDefaultDb() {
+    return {
+      programs: [
+        {
+          id: "prog-default-1",
+          name: "Frame & Overload Split",
+          days: [
+            {
+              name: "Push A — Chest & Shoulders",
+              exercises: [
+                {
+                  name: "Flat Barbell Bench Press",
+                  muscle: "Chest",
+                  sets: [
+                    { type: "W", kg: "", reps: "8", done: false },
+                    { type: "W", kg: "", reps: "8", done: false },
+                    { type: "W", kg: "", reps: "8", done: false }
+                  ]
+                },
+                {
+                  name: "Incline Dumbbell Press",
+                  muscle: "Chest",
+                  sets: [
+                    { type: "W", kg: "", reps: "10", done: false },
+                    { type: "W", kg: "", reps: "10", done: false },
+                    { type: "W", kg: "", reps: "10", done: false }
+                  ]
+                },
+                {
+                  name: "Cable Lateral Raise",
+                  muscle: "Shoulders",
+                  sets: [
+                    { type: "W", kg: "", reps: "15", done: false },
+                    { type: "W", kg: "", reps: "15", done: false },
+                    { type: "W", kg: "", reps: "15", done: false }
+                  ]
+                }
+              ]
+            },
+            {
+              name: "Pull & Legs Core",
+              exercises: [
+                {
+                  name: "Barbell Squat",
+                  muscle: "Legs",
+                  sets: [
+                    { type: "W", kg: "", reps: "8", done: false },
+                    { type: "W", kg: "", reps: "8", done: false },
+                    { type: "W", kg: "", reps: "8", done: false }
+                  ]
+                },
+                {
+                  name: "Lat Pulldown",
+                  muscle: "Back",
+                  sets: [
+                    { type: "W", kg: "", reps: "10", done: false },
+                    { type: "W", kg: "", reps: "10", done: false },
+                    { type: "W", kg: "", reps: "10", done: false }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      history: [],
+      customExercises: []
     };
-    persist();
-    closePicker();
-    renderActiveWorkout();
   }
-}
 
-function startSplit(pid, sid) {
-  if (db.active && !confirm("Replace active session?")) return;
-  const p = db.programs.find(x => x.id === pid);
-  const s = p.splits.find(x => x.id === sid);
-  db.active = {
-    name: s.name,
-    plannedExercises: s.exercises.map(e => e.name),
-    startedAt: Date.now(),
-    baseElapsed: 0,
-    paused: false,
-    exercises: s.exercises.map(ex => ({
-      plannedName: ex.name,
-      name: ex.name,
-      muscle: ex.muscle,
-      sets: buildSetsFromHistory(ex.name, ex.sets)
-    }))
-  };
-  persist();
-  runWorkoutClock();
-  switchTab("workout");
-}
-
-function startBlankWorkout() {
-  db.active = { name: "Quick Session", plannedExercises: [], startedAt: Date.now(), baseElapsed: 0, paused: false, exercises: [] };
-  persist();
-  runWorkoutClock();
-  renderActiveWorkout();
-}
-
-function currentElapsedSec() {
-  if (!db.active) return 0;
-  if (db.active.paused) return db.active.baseElapsed;
-  return db.active.baseElapsed + Math.floor((Date.now() - db.active.startedAt) / 1000);
-}
-
-function runWorkoutClock() {
-  clearInterval(clockTimer);
-  clockTimer = setInterval(() => {
-    if (!db.active) return;
-    const txt = fmtClock(currentElapsedSec());
-    const a = document.getElementById("w-clock");
-    const b = document.getElementById("mini-clock");
-    if (a) a.textContent = txt;
-    if (b) b.textContent = txt;
-  }, 500);
-}
-
-function toggleWorkoutPause() {
-  if (!db.active) return;
-  if (!db.active.paused) {
-    db.active.baseElapsed = currentElapsedSec();
-    db.active.paused = true;
-  } else {
-    db.active.startedAt = Date.now();
-    db.active.paused = false;
+  function createDefaultProfile() {
+    return {
+      onboarded: false,
+      age: "",
+      dob: "",
+      heightCm: "",
+      weightKg: "",
+      notes: "",
+      measurements: []
+    };
   }
-  persist();
-  renderActiveWorkout();
-}
 
-function startRest(sec) {
-  clearInterval(restTimer);
-  restLeft = sec;
-  paintRest();
-  restTimer = setInterval(() => {
-    restLeft--;
-    paintRest();
-    if (restLeft <= 0) {
-      clearInterval(restTimer);
-      document.getElementById("rest-txt").textContent = "GO!";
-      if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+  function loadDb() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultDb();
+      const parsed = JSON.parse(raw);
+      return {
+        programs: Array.isArray(parsed.programs) ? parsed.programs : createDefaultDb().programs,
+        history: Array.isArray(parsed.history) ? parsed.history : [],
+        customExercises: Array.isArray(parsed.customExercises) ? parsed.customExercises : []
+      };
+    } catch {
+      return createDefaultDb();
     }
-  }, 1000);
-}
-
-function stopRest() {
-  clearInterval(restTimer);
-  restLeft = 0;
-  document.getElementById("rest-txt").textContent = "OFF";
-}
-
-function paintRest() {
-  const m = Math.floor(restLeft / 60), s = restLeft % 60;
-  document.getElementById("rest-txt").textContent = `${m}:${s < 10 ? "0" : ""}${s}`;
-}
-
-function renderActiveWorkout() {
-  const idle = document.getElementById("workout-idle");
-  const box = document.getElementById("workout-active");
-  if (!db.active) {
-    idle.style.display = "block";
-    box.style.display = "none";
-    return;
   }
-  idle.style.display = "none";
-  box.style.display = "block";
 
-  const aw = db.active;
-  document.getElementById("w-title").textContent = aw.name;
-  document.getElementById("mini-title").textContent = aw.name;
-  document.getElementById("w-clock").textContent = fmtClock(currentElapsedSec());
-  document.getElementById("w-pause-btn").textContent = aw.paused ? "Resume" : "Pause";
-  updateSummaryText();
+  function loadProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (!raw) return createDefaultProfile();
+      const p = JSON.parse(raw);
+      return {
+        onboarded: Boolean(p.onboarded),
+        age: p.age ?? "",
+        dob: p.dob ?? "",
+        heightCm: p.heightCm ?? "",
+        weightKg: p.weightKg ?? "",
+        notes: p.notes ?? "",
+        measurements: Array.isArray(p.measurements) ? p.measurements : []
+      };
+    } catch {
+      return createDefaultProfile();
+    }
+  }
 
-  document.getElementById("w-exercises").innerHTML = aw.exercises.map((ex, ei) => {
-    const sessions = getExerciseSessions(ex.name);
-    const lastSess = sessions.length ? sessions[0] : null;
-    const pr = getPRInfo(ex.name);
+  window.db = loadDb();
+  window.gmProfile = loadProfile();
+  window.activeWorkout = null;
 
-    const prLabel = pr.bestWeight > 0
-      ? `🏆 PR: ${pr.bestWeight} kg × ${pr.bestSet.reps || 0}`
-      : "🏆 PR: —";
-    const lastLabel = lastSess
-      ? `🕒 Last: ${lastSess.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(", ")}`
-      : "🕒 Last: First time";
+  function saveLocalOnly() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(window.db));
+    } catch (e) {
+      console.warn("Storage write issue:", e);
+    }
+  }
 
-    const isSwapped = ex.plannedName && ex.plannedName !== ex.name;
-    const swapBadge = isSwapped
-      ? `<div class="swap-note">Swapped for <strong>${ex.plannedName}</strong> (split blueprint unchanged)</div>`
-      : "";
+  function saveProfileOnly() {
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(window.gmProfile));
+    } catch (e) {
+      console.warn("Profile save issue:", e);
+    }
+  }
 
-    return `
+  window.persist = function () {
+    saveLocalOnly();
+    if (typeof window.gmOnDbUpdated === "function") {
+      window.gmOnDbUpdated();
+    }
+  };
+
+  /* -------------------- IN-APP THEMED MODAL & TOAST -------------------- */
+  let toastTimer = null;
+  window.gmShowToast = function (msg) {
+    const el = document.getElementById("gm-toast-banner");
+    if (!el || !msg) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, 2800);
+  };
+
+  window.gmDialog = function ({
+    badge = "GOD MODE",
+    title = "Notice",
+    message = "",
+    confirmText = "OK",
+    cancelText = "",
+    danger = false
+  }) {
+    return new Promise((resolve) => {
+      const backdrop = document.getElementById("gm-modal-backdrop");
+      const badgeEl = document.getElementById("gm-modal-badge");
+      const titleEl = document.getElementById("gm-modal-title");
+      const bodyEl = document.getElementById("gm-modal-body");
+      const actionsEl = document.getElementById("gm-modal-actions");
+
+      if (!backdrop || !titleEl || !bodyEl || !actionsEl) {
+        resolve(true);
+        return;
+      }
+
+      badgeEl.textContent = badge;
+      titleEl.textContent = title;
+      bodyEl.innerHTML = message;
+      actionsEl.innerHTML = "";
+
+      const close = (val) => {
+        backdrop.classList.remove("open");
+        backdrop.setAttribute("aria-hidden", "true");
+        resolve(val);
+      };
+
+      if (cancelText) {
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "glass-btn btn-sm";
+        cancelBtn.textContent = cancelText;
+        cancelBtn.onclick = () => close(false);
+        actionsEl.appendChild(cancelBtn);
+      }
+
+      const okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = `${danger ? "glass-danger" : "glass-primary"} btn-sm`;
+      okBtn.style.width = "auto";
+      okBtn.textContent = confirmText;
+      okBtn.onclick = () => close(true);
+      actionsEl.appendChild(okBtn);
+
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+    });
+  };
+
+  window.gmConfirm = function ({
+    badge = "CONFIRM",
+    title = "Are you sure?",
+    message = "",
+    confirmText = "Confirm",
+    cancelText = "Cancel",
+    danger = false
+  }) {
+    return window.gmDialog({ badge, title, message, confirmText, cancelText, danger });
+  };
+
+  /* -------------------- EASTER EGGS (10 TRIGGERS) -------------------- */
+  let konamiIdx = 0;
+  const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight"];
+  let crestTapCount = 0;
+  let crestTapTimer = null;
+  let godOverdriveUnlocked = false;
+
+  function triggerGodOverdriveEgg() {
+    godOverdriveUnlocked = true;
+    const pill = document.getElementById("header-theme-pill");
+    if (pill) pill.textContent = "OVERDRIVE UNLOCKED";
+    window.gmShowToast("EASTER EGG: Secret Overload Protocol activated.");
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === KONAMI[konamiIdx]) {
+      konamiIdx += 1;
+      if (konamiIdx === KONAMI.length) {
+        konamiIdx = 0;
+        triggerGodOverdriveEgg();
+      }
+    } else {
+      konamiIdx = e.key === KONAMI[0] ? 1 : 0;
+    }
+  });
+
+  function checkTextEasterEggs(text) {
+    const t = String(text || "").toLowerCase();
+    if (!t) return;
+    if (t.includes("lightweight") || t.includes("yeah buddy")) {
+      window.gmShowToast("EASTER EGG: \"Yeah buddy! Lightweight baby!\" — Ronnie");
+    } else if (t.includes("whining") || t.includes("arnold")) {
+      window.gmShowToast("EASTER EGG: \"Stop whining.\" — Arnold");
+    } else if (t.includes("hulk") || t.includes("god mode")) {
+      window.gmShowToast("EASTER EGG: Big upper frame + controlled waist/stomach = pure presence.");
+    }
+  }
+
+  function checkNumberEasterEggs(numVal, kind) {
+    const n = Number(numVal);
+    if (!Number.isFinite(n)) return;
+    if (n === 42) {
+      window.gmShowToast("EASTER EGG: 42 — the answer to life, universe & overload.");
+    } else if (kind === "kg" && n >= 200) {
+      window.gmShowToast(`EASTER EGG: ${n} kg loaded on the bar. Serious iron.`);
+    } else if (kind === "kg" && n >= 100) {
+      window.gmShowToast(`EASTER EGG: Triple-digit ${n} kg working load logged.`);
+    }
+  }
+
+  function checkSessionTimeEasterEgg() {
+    const hr = new Date().getHours();
+    if (hr >= 0 && hr < 4) {
+      window.gmShowToast("EASTER EGG: Midnight session detected — silent discipline mode.");
+    }
+  }
+
+  /* -------------------- NAVIGATION -------------------- */
+  let currentTab = "home";
+
+  window.switchTab = function (tabName) {
+    currentTab = tabName;
+    document.querySelectorAll(".view").forEach((v) => {
+      v.classList.toggle("active", v.id === `view-${tabName}`);
+    });
+
+    const dockTab = tabName === "split-editor" || tabName === "picker" ? "programs" : tabName;
+    document.querySelectorAll(".dock-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === dockTab);
+    });
+
+    if (tabName === "home") renderHome();
+    if (tabName === "programs") renderPrograms();
+    if (tabName === "workout") renderWorkoutView();
+    if (tabName === "exercises") renderDirectory();
+    if (tabName === "stats" && typeof window.renderStatsView === "function") {
+      window.renderStatsView();
+    }
+    if (tabName === "you") renderYouView();
+    if (tabName === "settings" && typeof window.renderCloudAccountBox === "function") {
+      window.renderCloudAccountBox();
+    }
+    syncMiniWorkout();
+  };
+
+  /* -------------------- AUTO-ROTATING QUOTE WINDOW -------------------- */
+  let quoteIndex = 0;
+  function renderQuoteWindow() {
+    const el = document.getElementById("home-quote");
+    if (!el) return;
+    el.classList.add("quote-swap");
+    setTimeout(() => {
+      el.textContent = QUOTES[quoteIndex % QUOTES.length];
+      el.classList.remove("quote-swap");
+    }, 180);
+  }
+
+  setInterval(() => {
+    if (currentTab === "home") {
+      quoteIndex = (quoteIndex + 1) % QUOTES.length;
+      renderQuoteWindow();
+    }
+  }, 6000);
+
+  /* -------------------- METRICS & HOME -------------------- */
+  function computeWorkoutVolume(w) {
+    if (!w || !Array.isArray(w.exercises)) return 0;
+    let total = 0;
+    w.exercises.forEach((ex) => {
+      (ex.sets || []).forEach((s) => {
+        if (!s.done) return;
+        const kg = parseFloat(s.kg) || 0;
+        const reps = parseFloat(s.reps) || 0;
+        total += kg * reps;
+      });
+    });
+    return Math.round(total);
+  }
+
+  function computeTotalStats() {
+    const hist = window.db.history || [];
+    let totalVol = 0;
+    let prCount = 0;
+    const maxByLift = {};
+
+    const chronological = [...hist].sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+    chronological.forEach((sess) => {
+      (sess.exercises || []).forEach((ex) => {
+        const name = ex.name || "Lift";
+        let bestInSess = 0;
+        (ex.sets || []).forEach((s) => {
+          if (!s.done) return;
+          const kg = parseFloat(s.kg) || 0;
+          const reps = parseFloat(s.reps) || 0;
+          totalVol += kg * reps;
+          if (kg > bestInSess) bestInSess = kg;
+        });
+        if (bestInSess > 0) {
+          if (!maxByLift[name] || bestInSess > maxByLift[name]) {
+            maxByLift[name] = bestInSess;
+            prCount += 1;
+          }
+        }
+      });
+    });
+
+    return {
+      sessions: hist.length,
+      volume: Math.round(totalVol),
+      prs: prCount,
+      maxByLift
+    };
+  }
+
+  window.renderHome = function () {
+    renderQuoteWindow();
+    const st = computeTotalStats();
+    const volEl = document.getElementById("kpi-vol");
+    const sessEl = document.getElementById("kpi-sessions");
+    const prsEl = document.getElementById("kpi-prs");
+    if (volEl) volEl.textContent = `${st.volume.toLocaleString()} kg`;
+    if (sessEl) sessEl.textContent = String(st.sessions);
+    if (prsEl) prsEl.textContent = String(st.prs);
+
+    const splitsBox = document.getElementById("home-splits");
+    if (splitsBox) {
+      const days = [];
+      (window.db.programs || []).forEach((p) => {
+        (p.days || []).forEach((d, idx) => {
+          days.push({ progId: p.id, progName: p.name, day: d, dayIdx: idx });
+        });
+      });
+
+      if (!days.length) {
+        splitsBox.innerHTML = `<p class="muted">No splits forged yet.</p>`;
+      } else {
+        splitsBox.innerHTML = days.slice(0, 4).map((item) => `
+          <div class="list-divider" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">${item.day.name}</div>
+              <div class="muted">${(item.day.exercises || []).length} lifts • ${item.progName}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="glass-btn btn-sm" onclick="editSplit('${item.progId}', ${item.dayIdx})">Edit</button>
+              <button class="glass-fire btn-sm" onclick="startWorkoutFromSplit('${item.progId}', ${item.dayIdx})">Start</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    const recentBox = document.getElementById("home-recent");
+    if (recentBox) {
+      const recent = [...(window.db.history || [])].reverse().slice(0, 3);
+      if (!recent.length) {
+        recentBox.innerHTML = `<p class="muted">No completed sessions yet.</p>`;
+      } else {
+        recentBox.innerHTML = recent.map((h) => `
+          <div class="list-divider">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.85rem;">${h.title || "Session"}</strong>
+              <span class="muted">${(h.volume || 0).toLocaleString()} kg${h.cleanSweep ? " • CLEAN SWEEP" : ""}</span>
+            </div>
+            <div class="muted">${h.dateLabel || ""}</div>
+          </div>
+        `).join("");
+      }
+    }
+  };
+
+  window.quickStartLatest = function () {
+    const firstProg = (window.db.programs || [])[0];
+    if (firstProg && firstProg.days && firstProg.days[0]) {
+      window.startWorkoutFromSplit(firstProg.id, 0);
+    } else {
+      window.startBlankWorkout();
+    }
+  };
+
+  /* -------------------- PROGRAMS & SPLITS -------------------- */
+  window.createProgram = function () {
+    const inp = document.getElementById("prog-input");
+    const name = (inp?.value || "").trim();
+    if (!name) return;
+    checkTextEasterEggs(name);
+
+    window.db.programs.unshift({
+      id: `prog-${Date.now()}`,
+      name,
+      days: [{ name: "Day 1", exercises: [] }]
+    });
+    if (inp) inp.value = "";
+    window.persist();
+    renderPrograms();
+    window.gmShowToast(`Created "${name}"`);
+  };
+
+  window.addSplitDay = function (progId) {
+    const prog = (window.db.programs || []).find((p) => p.id === progId);
+    if (!prog) return;
+    prog.days = prog.days || [];
+    prog.days.push({ name: `Day ${prog.days.length + 1}`, exercises: [] });
+    window.persist();
+    renderPrograms();
+  };
+
+  window.deleteProgram = async function (progId) {
+    const ok = await window.gmConfirm({
+      badge: "SPLITS",
+      title: "Delete Program?",
+      message: "Remove this entire training program and all its split days?",
+      confirmText: "Delete",
+      danger: true
+    });
+    if (!ok) return;
+    window.db.programs = (window.db.programs || []).filter((p) => p.id !== progId);
+    window.persist();
+    renderPrograms();
+  };
+
+  window.renderPrograms = function () {
+    const box = document.getElementById("programs-list");
+    if (!box) return;
+    const progs = window.db.programs || [];
+    if (!progs.length) {
+      box.innerHTML = `<div class="glass-card"><p class="muted">Create a program above to organize your splits.</p></div>`;
+      return;
+    }
+
+    box.innerHTML = progs.map((p) => `
       <div class="glass-card">
-        <div class="card-head" style="margin-bottom:4px;">
+        <div class="card-head">
+          <div class="card-title">${p.name}</div>
+          <div style="display:flex; gap:6px;">
+            <button class="glass-btn btn-sm" onclick="addSplitDay('${p.id}')">+ Day</button>
+            <button class="glass-danger btn-sm" onclick="deleteProgram('${p.id}')">✕</button>
+          </div>
+        </div>
+        ${(p.days || []).map((d, dIdx) => `
+          <div class="list-divider" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">${d.name}</div>
+              <div class="muted">${(d.exercises || []).length} exercises</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="glass-btn btn-sm" onclick="editSplit('${p.id}', ${dIdx})">Edit</button>
+              <button class="glass-fire btn-sm" onclick="startWorkoutFromSplit('${p.id}', ${dIdx})">Start</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `).join("");
+  };
+
+  /* -------------------- FULL-SCREEN SPLIT EDITOR & PICKER -------------------- */
+  let gmProgId = null;
+  let gmDayIdx = null;
+  let gmPickerMode = "split";
+  let gmMuscle = "All";
+
+  function getActiveSplitDay() {
+    const prog = (window.db.programs || []).find((p) => String(p.id) === String(gmProgId));
+    if (!prog || !Array.isArray(prog.days)) return null;
+    return { prog, day: prog.days[gmDayIdx] || null };
+  }
+
+  function gmRenderSplitList(day) {
+    const box = document.getElementById("split-ex-box");
+    if (!box || !day) return;
+    const list = Array.isArray(day.exercises) ? day.exercises : [];
+
+    if (!list.length) {
+      box.innerHTML = `<div class="glass-card"><p class="muted">No lifts in this day yet. Tap "+ Add Lift" above.</p></div>`;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    list.forEach((ex, idx) => {
+      const name = typeof ex === "string" ? ex : (ex.name || "Lift");
+      const setsLen = typeof ex === "object" && Array.isArray(ex.sets) ? ex.sets.length : 3;
+      const card = document.createElement("div");
+      card.className = "split-subcard";
+      card.innerHTML = `
+        <div class="card-head" style="margin-bottom:0;">
+          <div>
+            <strong class="lift-title">${idx + 1}. ${name}</strong>
+            <div class="muted">${setsLen} working sets</div>
+          </div>
+          <button class="glass-danger btn-sm" type="button">Remove</button>
+        </div>
+      `;
+      card.querySelector("button").addEventListener("click", () => {
+        day.exercises.splice(idx, 1);
+        gmRenderSplitList(day);
+        window.persist();
+      });
+      frag.appendChild(card);
+    });
+
+    box.innerHTML = "";
+    box.appendChild(frag);
+  }
+
+  window.editSplit = function (progId, dayIdx) {
+    gmProgId = progId;
+    gmDayIdx = dayIdx;
+    const ctx = getActiveSplitDay();
+    if (!ctx || !ctx.day) return;
+
+    const titleEl = document.getElementById("split-sheet-title");
+    const inp = document.getElementById("split-name-inp");
+    if (titleEl) titleEl.textContent = `${ctx.prog.name} — Edit`;
+    if (inp) inp.value = ctx.day.name || "";
+
+    gmRenderSplitList(ctx.day);
+    window.switchTab("split-editor");
+    window.scrollTo(0, 0);
+  };
+
+  window.onSplitNameInput = function (val) {
+    const ctx = getActiveSplitDay();
+    if (!ctx || !ctx.day) return;
+    ctx.day.name = val;
+    checkTextEasterEggs(val);
+    saveLocalOnly();
+  };
+
+  function gmRenderMuscles() {
+    const wrap = document.getElementById("pick-muscles");
+    if (!wrap) return;
+    const muscles = ["All", "Chest", "Back", "Shoulders", "Legs", "Arms", "Core"];
+    wrap.innerHTML = "";
+    muscles.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `vibe-chip ${gmMuscle === m ? "active" : ""}`;
+      btn.textContent = m;
+      btn.addEventListener("click", () => {
+        gmMuscle = m;
+        gmRenderMuscles();
+        gmRenderExercises();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function gmSelectExercise(name, muscle) {
+    checkTextEasterEggs(name);
+    if (gmPickerMode === "split") {
+      const ctx = getActiveSplitDay();
+      if (ctx && ctx.day) {
+        ctx.day.exercises = Array.isArray(ctx.day.exercises) ? ctx.day.exercises : [];
+        ctx.day.exercises.push({
+          name,
+          muscle: muscle || "General",
+          sets: [
+            { type: "W", kg: "", reps: "8", done: false },
+            { type: "W", kg: "", reps: "8", done: false },
+            { type: "W", kg: "", reps: "8", done: false }
+          ]
+        });
+        window.persist();
+        gmRenderSplitList(ctx.day);
+      }
+      window.switchTab("split-editor");
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (!window.activeWorkout) return;
+    window.activeWorkout.exercises.push({
+      name,
+      muscle: muscle || "General",
+      sets: [
+        { type: "W", kg: "", reps: "8", done: false },
+        { type: "W", kg: "", reps: "8", done: false },
+        { type: "W", kg: "", reps: "8", done: false }
+      ]
+    });
+    renderWorkoutActive();
+    window.switchTab("workout");
+    window.scrollTo(0, 0);
+  }
+
+  function gmRenderExercises() {
+    const listEl = document.getElementById("pick-list");
+    if (!listEl) return;
+
+    const q = (document.getElementById("pick-search")?.value || "").trim().toLowerCase();
+    if (q) checkTextEasterEggs(q);
+
+    const combined = [...DEFAULT_EXERCISES, ...(window.db.customExercises || [])];
+    const filtered = combined.filter((item) => {
+      const name = item.name || "";
+      const muscle = item.muscle || "General";
+      const mOk = gmMuscle === "All" || muscle.toLowerCase() === gmMuscle.toLowerCase();
+      const qOk = !q || name.toLowerCase().includes(q) || muscle.toLowerCase().includes(q);
+      return mOk && qOk;
+    }).slice(0, 40);
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<p class="muted">No lifts matched. Add a custom one above.</p>`;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    filtered.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "pick-row";
+      row.innerHTML = `<span><strong>${item.name}</strong></span><span class="muted">${item.muscle || "General"}</span>`;
+      row.addEventListener("click", () => gmSelectExercise(item.name, item.muscle || "General"));
+      frag.appendChild(row);
+    });
+
+    listEl.innerHTML = "";
+    listEl.appendChild(frag);
+  }
+
+  window.openPicker = function (mode) {
+    gmPickerMode = mode === "workout" ? "workout" : "split";
+    gmMuscle = "All";
+    const heading = document.getElementById("picker-heading");
+    const search = document.getElementById("pick-search");
+    if (heading) heading.textContent = gmPickerMode === "workout" ? "Add Lift to Session" : "Add Lift to Split";
+    if (search) search.value = "";
+    gmRenderMuscles();
+    gmRenderExercises();
+    window.switchTab("picker");
+    window.scrollTo(0, 0);
+  };
+
+  window.closePicker = function () {
+    const ctx = getActiveSplitDay();
+    if (gmPickerMode === "split" && ctx && ctx.day) {
+      gmRenderSplitList(ctx.day);
+      window.switchTab("split-editor");
+    } else {
+      window.switchTab("workout");
+    }
+    window.scrollTo(0, 0);
+  };
+
+  window.renderPickerList = gmRenderExercises;
+
+  /* -------------------- WORKOUT ARENA & TIMERS -------------------- */
+  let sessionTimerId = null;
+  let restTimerId = null;
+  let restRemaining = 0;
+
+  function startSessionTicker() {
+    clearInterval(sessionTimerId);
+    sessionTimerId = setInterval(() => {
+      if (!window.activeWorkout || window.activeWorkout.paused) return;
+      window.activeWorkout.elapsedSec = (window.activeWorkout.elapsedSec || 0) + 1;
+      updateClocks();
+    }, 1000);
+  }
+
+  function formatSec(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function updateClocks() {
+    const txt = formatSec(window.activeWorkout?.elapsedSec || 0);
+    const wClk = document.getElementById("w-clock");
+    const mClk = document.getElementById("mini-clock");
+    if (wClk) wClk.textContent = txt;
+    if (mClk) mClk.textContent = txt;
+  }
+
+  function syncMiniWorkout() {
+    const mini = document.getElementById("mini-workout");
+    const mTitle = document.getElementById("mini-title");
+    if (!mini) return;
+    if (window.activeWorkout && currentTab !== "workout") {
+      mini.style.display = "flex";
+      if (mTitle) mTitle.textContent = window.activeWorkout.title || "Active Session";
+      updateClocks();
+    } else {
+      mini.style.display = "none";
+    }
+  }
+
+  window.startWorkoutFromSplit = function (progId, dayIdx) {
+    const prog = (window.db.programs || []).find((p) => p.id === progId);
+    const day = prog && prog.days ? prog.days[dayIdx] : null;
+    if (!day) return;
+
+    window.activeWorkout = {
+      title: day.name,
+      elapsedSec: 0,
+      paused: false,
+      exercises: (day.exercises || []).map((ex) => ({
+        name: ex.name,
+        muscle: ex.muscle || "General",
+        sets: (ex.sets || []).map((s) => ({
+          type: s.type || "W",
+          kg: s.kg || "",
+          reps: s.reps || "8",
+          done: false
+        }))
+      }))
+    };
+
+    checkSessionTimeEasterEgg();
+    startSessionTicker();
+    window.switchTab("workout");
+  };
+
+  window.startBlankWorkout = function () {
+    window.activeWorkout = {
+      title: "Open Session",
+      elapsedSec: 0,
+      paused: false,
+      exercises: []
+    };
+    checkSessionTimeEasterEgg();
+    startSessionTicker();
+    renderWorkoutView();
+  };
+
+  window.toggleWorkoutPause = function () {
+    if (!window.activeWorkout) return;
+    window.activeWorkout.paused = !window.activeWorkout.paused;
+    const btn = document.getElementById("w-pause-btn");
+    if (btn) btn.textContent = window.activeWorkout.paused ? "Resume" : "Pause";
+  };
+
+  window.startRest = function (sec) {
+    restRemaining = sec;
+    clearInterval(restTimerId);
+    const txt = document.getElementById("rest-txt");
+    if (txt) {
+      txt.textContent = formatSec(restRemaining);
+      txt.className = "rest-active";
+    }
+    restTimerId = setInterval(() => {
+      restRemaining -= 1;
+      if (txt) txt.textContent = formatSec(restRemaining);
+      if (restRemaining <= 0) {
+        clearInterval(restTimerId);
+        if (txt) txt.textContent = "DONE";
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        window.gmShowToast("Rest complete — next set.");
+      }
+    }, 1000);
+  };
+
+  window.stopRest = function () {
+    clearInterval(restTimerId);
+    restRemaining = 0;
+    const txt = document.getElementById("rest-txt");
+    if (txt) txt.textContent = "OFF";
+  };
+
+  function updateWorkoutHeaderSummary() {
+    if (!window.activeWorkout) return;
+    let doneSets = 0;
+    (window.activeWorkout.exercises || []).forEach((ex) => {
+      (ex.sets || []).forEach((s) => {
+        if (s.done) doneSets += 1;
+      });
+    });
+    const vol = computeWorkoutVolume(window.activeWorkout);
+    const sumEl = document.getElementById("w-summary");
+    if (sumEl) sumEl.textContent = `${doneSets} sets • ${vol.toLocaleString()} kg`;
+  }
+
+  function renderWorkoutActive() {
+    const listEl = document.getElementById("w-exercises");
+    if (!listEl || !window.activeWorkout) return;
+
+    const titleEl = document.getElementById("w-title");
+    if (titleEl) titleEl.textContent = window.activeWorkout.title || "Session";
+
+    listEl.innerHTML = (window.activeWorkout.exercises || []).map((ex, eIdx) => `
+      <div class="glass-card">
+        <div class="card-head">
           <div>
             <div class="card-title lift-title">${ex.name}</div>
-            ${swapBadge}
-            <div class="ref-chips">
-              <button class="ref-chip pr" onclick="toggleDetail('pr-box-${ei}', this)">${prLabel} ▾</button>
-              <button class="ref-chip" onclick="toggleDetail('last-box-${ei}', this)">${lastLabel} ▾</button>
-            </div>
-            <div class="ref-detail" id="pr-box-${ei}">
-              ${pr.bestWeight > 0
-                ? `<strong>Best Lift:</strong> ${pr.bestWeight} kg × ${pr.bestSet.reps || 0} reps (${new Date(pr.bestDate).toLocaleDateString()})`
-                : "No previous PR logged yet for this lift."}
-            </div>
-            <div class="ref-detail" id="last-box-${ei}">
-              ${lastSess
-                ? `<strong>Last Session (${new Date(lastSess.date).toLocaleDateString()}):</strong><br>${formatSetsDetail(lastSess.sets)}`
-                : "No prior session recorded for this lift."}
-            </div>
+            <div class="muted">${ex.muscle || "General"}</div>
           </div>
-          <div style="display:flex; gap:4px; flex-shrink:0;">
-            <button class="glass-btn btn-sm" onclick="openPicker('swap', ${ei})" title="Swap exercise today">↻ Swap</button>
-            <button class="glass-danger btn-sm" onclick="delWorkoutEx(${ei})">✕</button>
+          <button class="glass-btn btn-sm" onclick="addSetToActive(${eIdx})">+ Set</button>
+        </div>
+        <div class="set-head">
+          <span>Type</span>
+          <span>Load (kg)</span>
+          <span>Reps</span>
+          <span>Done</span>
+          <span>Del</span>
+        </div>
+        ${(ex.sets || []).map((s, sIdx) => `
+          <div class="set-line ${s.done ? "done" : ""}">
+            <button type="button" class="badge-type t-${s.type || "W"}" onclick="cycleSetType(${eIdx}, ${sIdx})">${s.type || "W"}</button>
+            <input type="number" inputmode="decimal" step="0.5" value="${s.kg}" placeholder="kg" onchange="onSetVal(${eIdx}, ${sIdx}, 'kg', this.value)" />
+            <input type="number" inputmode="numeric" value="${s.reps}" placeholder="reps" onchange="onSetVal(${eIdx}, ${sIdx}, 'reps', this.value)" />
+            <button type="button" class="done-btn" onclick="toggleSetDone(${eIdx}, ${sIdx})">✓</button>
+            <button type="button" class="glass-danger btn-sm" onclick="removeSetFromActive(${eIdx}, ${sIdx})">✕</button>
           </div>
-        </div>
-
-        <div class="set-head" style="margin-top:8px;">
-          <div>Type</div><div>Last</div><div>kg</div><div>Reps</div><div>✓</div>
-        </div>
-        ${ex.sets.map((st, si) => {
-          const p = lastSess && lastSess.sets[si] ? lastSess.sets[si] : null;
-          return `
-            <div class="set-line ${st.done ? 'done' : ''}">
-              <button class="badge-type t-${st.type}" onclick="cycleWorkoutType(${ei},${si})">${st.type}</button>
-              <div class="muted" style="font-size:0.74rem; font-variant-numeric:tabular-nums;">${p ? `${p.weight || 0}×${p.reps || 0}` : "—"}</div>
-              <input type="number" step="any" inputmode="decimal" value="${st.weight}" oninput="silentSetEdit(${ei},${si},'weight',this.value)" />
-              <input type="number" inputmode="numeric" value="${st.reps}" oninput="silentSetEdit(${ei},${si},'reps',this.value)" />
-              <button class="done-btn" onclick="toggleDone(${ei},${si})">✓</button>
-            </div>
-          `;
-        }).join("")}
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-          <span class="muted" style="font-size:0.68rem;">N=Norm W=Warm D=Drop S=Sup M=Myo F=Fail</span>
-          <button class="glass-btn btn-sm" onclick="addWorkoutSet(${ei})">+ Set</button>
-        </div>
+        `).join("")}
       </div>
-    `;
-  }).join("");
-}
+    `).join("");
 
-function silentSetEdit(ei, si, k, val) {
-  db.active.exercises[ei].sets[si][k] = val;
-  persist();
-  updateSummaryText();
-}
+    updateWorkoutHeaderSummary();
+    updateClocks();
+  }
 
-function updateSummaryText() {
-  if (!db.active) return;
-  let sets = 0, vol = 0;
-  db.active.exercises.forEach(ex => ex.sets.forEach(s => {
-    if (s.done) { sets++; vol += (+s.weight || 0) * (+s.reps || 0); }
-  }));
-  document.getElementById("w-summary").textContent = `${sets} sets • ${vol} kg`;
-}
+  window.addSetToActive = function (eIdx) {
+    const ex = window.activeWorkout?.exercises?.[eIdx];
+    if (!ex) return;
+    const prev = ex.sets[ex.sets.length - 1] || { type: "W", kg: "", reps: "8" };
+    ex.sets.push({ type: prev.type || "W", kg: prev.kg || "", reps: prev.reps || "8", done: false });
+    renderWorkoutActive();
+  };
 
-function cycleWorkoutType(ei, si) {
-  const st = db.active.exercises[ei].sets[si];
-  st.type = TYPES[(TYPES.indexOf(st.type) + 1) % TYPES.length];
-  persist();
-  renderActiveWorkout();
-}
+  window.removeSetFromActive = function (eIdx, sIdx) {
+    const ex = window.activeWorkout?.exercises?.[eIdx];
+    if (!ex) return;
+    ex.sets.splice(sIdx, 1);
+    renderWorkoutActive();
+  };
 
-function toggleDone(ei, si) {
-  const st = db.active.exercises[ei].sets[si];
-  st.done = !st.done;
-  if (st.done) startRest(90);
-  persist();
-  renderActiveWorkout();
-}
+  window.cycleSetType = function (eIdx, sIdx) {
+    const order = ["W", "D", "S", "M", "F"];
+    const setObj = window.activeWorkout?.exercises?.[eIdx]?.sets?.[sIdx];
+    if (!setObj) return;
+    const nextIdx = (order.indexOf(setObj.type || "W") + 1) % order.length;
+    setObj.type = order[nextIdx];
+    renderWorkoutActive();
+  };
 
-function addWorkoutSet(ei) {
-  const sets = db.active.exercises[ei].sets;
-  const last = sets[sets.length - 1] || { type: "N", weight: "", reps: "" };
-  sets.push({ type: last.type, weight: last.weight, reps: last.reps, done: false });
-  persist();
-  renderActiveWorkout();
-}
+  window.onSetVal = function (eIdx, sIdx, field, val) {
+    const setObj = window.activeWorkout?.exercises?.[eIdx]?.sets?.[sIdx];
+    if (!setObj) return;
+    setObj[field] = val;
+    if (field === "kg") checkNumberEasterEggs(val, "kg");
+    if (field === "reps") checkNumberEasterEggs(val, "reps");
+    updateWorkoutHeaderSummary();
+  };
 
-function delWorkoutEx(ei) {
-  db.active.exercises.splice(ei, 1);
-  persist();
-  renderActiveWorkout();
-}
-
-function finishWorkout() {
-  if (!db.active) return;
-  let volume = 0, prs = 0;
-  const swaps = [];
-
-  const exercises = db.active.exercises.map(ex => {
-    if (ex.plannedName && ex.plannedName !== ex.name) {
-      swaps.push(`${ex.name} instead of ${ex.plannedName}`);
+  window.toggleSetDone = function (eIdx, sIdx) {
+    const setObj = window.activeWorkout?.exercises?.[eIdx]?.sets?.[sIdx];
+    if (!setObj) return;
+    setObj.done = !setObj.done;
+    if (setObj.done) {
+      checkNumberEasterEggs(setObj.kg, "kg");
+      checkNumberEasterEggs(setObj.reps, "reps");
     }
-    const done = ex.sets.filter(s => s.done);
-    const prevBest = getPRInfo(ex.name).bestWeight;
-    done.forEach(s => {
-      const w = +s.weight || 0, r = +s.reps || 0;
-      volume += w * r;
-      if (w > prevBest && prevBest > 0) prs++;
+    renderWorkoutActive();
+  };
+
+  window.finishWorkout = function () {
+    if (!window.activeWorkout) return;
+    const vol = computeWorkoutVolume(window.activeWorkout);
+    let totalSets = 0;
+    let doneSets = 0;
+    (window.activeWorkout.exercises || []).forEach((ex) => {
+      (ex.sets || []).forEach((s) => {
+        totalSets += 1;
+        if (s.done) doneSets += 1;
+      });
     });
-    return { name: ex.name, plannedName: ex.plannedName || ex.name, muscle: ex.muscle, sets: done };
-  }).filter(ex => ex.sets.length);
+    const cleanSweep = totalSets > 0 && totalSets === doneSets;
 
-  db.history.push({
-    id: "h_" + Date.now(),
-    date: new Date().toISOString(),
-    name: db.active.name,
-    plannedExercises: db.active.plannedExercises || [],
-    swaps,
-    duration: currentElapsedSec(),
-    volume,
-    prs,
-    exercises
-  });
+    const now = new Date();
+    window.db.history.push({
+      id: `sess-${Date.now()}`,
+      date: now.toISOString(),
+      dateLabel: now.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+      title: window.activeWorkout.title || "Session",
+      durationSec: window.activeWorkout.elapsedSec || 0,
+      volume: vol,
+      cleanSweep,
+      exercises: window.activeWorkout.exercises
+    });
 
-  db.active = null;
-  clearInterval(clockTimer);
-  stopRest();
-  persist();
-  alert(`Workout Saved! Volume: ${volume} kg • PRs: ${prs}`);
-  switchTab("home");
-}
+    window.activeWorkout = null;
+    clearInterval(sessionTimerId);
+    window.stopRest();
+    window.persist();
+    renderWorkoutView();
+    window.switchTab("home");
+    window.gmShowToast(cleanSweep ? "Session saved • CLEAN SWEEP!" : "Session saved.");
+  };
 
-function discardWorkout() {
-  if (!confirm("Discard session?")) return;
-  db.active = null;
-  clearInterval(clockTimer);
-  stopRest();
-  persist();
-  switchTab("home");
-}
+  window.discardWorkout = async function () {
+    const ok = await window.gmConfirm({
+      badge: "ARENA",
+      title: "Discard Active Session?",
+      message: "Unlogged sets from this session will not be saved.",
+      confirmText: "Discard",
+      danger: true
+    });
+    if (!ok) return;
+    window.activeWorkout = null;
+    clearInterval(sessionTimerId);
+    window.stopRest();
+    renderWorkoutView();
+  };
 
-function renderDirectory() {
-  const muscles = ["All", "Chest", "Back", "Shoulders", "Legs", "Biceps", "Triceps", "Core", "Forearms", "Custom"];
-  document.getElementById("dir-muscles").innerHTML = muscles.map(m => `
-    <button class="btn-sm ${dirMuscleFilter === m ? 'glass-primary' : 'glass-btn'}" style="width:auto; flex-shrink:0;" onclick="dirMuscleFilter='${m}'; renderDirectory();">${m}</button>
-  `).join("");
+  function renderWorkoutView() {
+    const idle = document.getElementById("workout-idle");
+    const active = document.getElementById("workout-active");
+    if (!idle || !active) return;
+    if (window.activeWorkout) {
+      idle.style.display = "none";
+      active.style.display = "block";
+      renderWorkoutActive();
+    } else {
+      idle.style.display = "block";
+      active.style.display = "none";
+    }
+    syncMiniWorkout();
+  }
 
-  const q = (document.getElementById("dir-search")?.value || "").trim().toLowerCase();
-  const pool = [...db.customEx, ...EXERCISES_DB];
-  const list = pool.filter(e =>
-    (dirMuscleFilter === "All" || e.muscle === dirMuscleFilter) &&
-    (!q || e.name.toLowerCase().includes(q) || e.muscle.toLowerCase().includes(q))
-  ).slice(0, 40);
+  /* -------------------- LIFTS DIRECTORY -------------------- */
+  let dirMuscle = "All";
 
-  document.getElementById("dir-list").innerHTML = list.map((e, idx) => {
-    const pr = getPRInfo(e.name);
-    const sessions = getExerciseSessions(e.name);
-    const last = sessions[0] || null;
-    return `
-      <div class="glass-card" style="padding:12px 14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div style="font-weight:700; font-size:0.9rem;">${e.name}</div>
-            <div class="muted">${e.muscle} • ${sessions.length} logged session(s)</div>
+  function renderDirMuscles() {
+    const wrap = document.getElementById("dir-muscles");
+    if (!wrap) return;
+    const muscles = ["All", "Chest", "Back", "Shoulders", "Legs", "Arms", "Core"];
+    wrap.innerHTML = muscles.map((m) =>
+      `<button type="button" class="vibe-chip ${dirMuscle === m ? "active" : ""}" onclick="setDirMuscle('${m}')">${m}</button>`
+    ).join("");
+  }
+
+  window.setDirMuscle = function (m) {
+    dirMuscle = m;
+    renderDirMuscles();
+    renderDirectory();
+  };
+
+  window.renderDirectory = function () {
+    renderDirMuscles();
+    const listEl = document.getElementById("dir-list");
+    if (!listEl) return;
+
+    const q = (document.getElementById("dir-search")?.value || "").trim().toLowerCase();
+    if (q) checkTextEasterEggs(q);
+
+    const stats = computeTotalStats();
+    const combined = [...DEFAULT_EXERCISES, ...(window.db.customExercises || [])];
+    const filtered = combined.filter((item) => {
+      const mOk = dirMuscle === "All" || (item.muscle || "").toLowerCase() === dirMuscle.toLowerCase();
+      const qOk = !q || (item.name || "").toLowerCase().includes(q);
+      return mOk && qOk;
+    }).slice(0, 30);
+
+    listEl.innerHTML = filtered.map((item) => {
+      const pr = stats.maxByLift[item.name];
+      return `
+        <div class="glass-card">
+          <div class="card-head" style="margin-bottom:0;">
+            <div>
+              <div class="card-title lift-title">${item.name}</div>
+              <div class="muted">${item.muscle || "General"}</div>
+            </div>
+            <span class="glass-pill">${pr ? `PR: ${pr} kg` : "NO LOG"}</span>
           </div>
         </div>
-        <div class="ref-chips">
-          <button class="ref-chip pr" onclick="toggleDetail('dir-pr-${idx}', this)">
-            🏆 PR: ${pr.bestWeight > 0 ? `${pr.bestWeight} kg × ${pr.bestSet.reps || 0}` : "—"} ▾
-          </button>
-          <button class="ref-chip" onclick="toggleDetail('dir-last-${idx}', this)">
-            🕒 Last: ${last ? `${last.sets.length} sets (${last.sets[last.sets.length-1].weight || 0} kg)` : "None"} ▾
-          </button>
+      `;
+    }).join("");
+  };
+
+  /* -------------------- YOU PROFILE & MEASUREMENTS -------------------- */
+  function computeAgeFromDob(dobStr) {
+    if (!dobStr) return null;
+    const dob = new Date(dobStr);
+    if (Number.isNaN(dob.getTime())) return null;
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age -= 1;
+    return age >= 0 ? age : null;
+  }
+
+  function updateBmiBadge() {
+    const pill = document.getElementById("you-bmi-pill");
+    const h = parseFloat(window.gmProfile.heightCm);
+    const w = parseFloat(window.gmProfile.weightKg);
+    if (!pill) return;
+    if (h > 50 && w > 20) {
+      const bmi = (w / ((h / 100) * (h / 100))).toFixed(1);
+      pill.textContent = `BMI ${bmi}`;
+    } else {
+      pill.textContent = "PROFILE";
+    }
+  }
+
+  function renderMeasurementsHistory() {
+    const box = document.getElementById("measurements-history");
+    const lastLbl = document.getElementById("meas-last-date");
+    const logs = window.gmProfile.measurements || [];
+    if (!box) return;
+
+    if (!logs.length) {
+      if (lastLbl) lastLbl.textContent = "No log yet";
+      box.innerHTML = `<p class="muted">Log your arms, waist, stomach, legs, chest, or bodyweight to track progress.</p>`;
+      return;
+    }
+
+    const latest = logs[logs.length - 1];
+    if (lastLbl) lastLbl.textContent = latest.dateLabel;
+
+    box.innerHTML = [...logs].reverse().slice(0, 5).map((entry) => {
+      const parts = [];
+      if (entry.arms) parts.push(`Arms: ${entry.arms}"`);
+      if (entry.waist) parts.push(`Waist: ${entry.waist}"`);
+      if (entry.stomach) parts.push(`Stomach: ${entry.stomach}"`);
+      if (entry.legs) parts.push(`Legs: ${entry.legs}"`);
+      if (entry.chest) parts.push(`Chest: ${entry.chest}"`);
+      if (entry.bw) parts.push(`BW: ${entry.bw} kg`);
+      return `
+        <div class="list-divider">
+          <div style="font-weight:800; font-size:0.82rem;">${entry.dateLabel}</div>
+          <div class="muted">${parts.join(" • ") || "Logged"}</div>
         </div>
-        <div class="ref-detail" id="dir-pr-${idx}">
-          ${pr.bestWeight > 0
-            ? `<strong>All-Time Best:</strong> ${pr.bestWeight} kg × ${pr.bestSet.reps || 0} reps on ${new Date(pr.bestDate).toLocaleDateString()}`
-            : "No PR logged yet."}
-        </div>
-        <div class="ref-detail" id="dir-last-${idx}">
-          ${last
-            ? `<strong>Last Session (${last.workoutName} • ${new Date(last.date).toLocaleDateString()}):</strong><br>${formatSetsDetail(last.sets)}`
-            : "No session history for this exercise yet."}
-        </div>
-      </div>
-    `;
-  }).join("");
-}
+      `;
+    }).join("");
+  }
 
-function fmtClock(sec) {
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const s = sec % 60;
-  return h > 0
-    ? `${h}:${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`
-    : `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
-}
+  window.renderYouView = function () {
+    const p = window.gmProfile;
+    const ageInp = document.getElementById("you-age");
+    const dobInp = document.getElementById("you-dob");
+    const hInp = document.getElementById("you-height");
+    const wInp = document.getElementById("you-weight");
+    const nInp = document.getElementById("you-notes");
 
-renderHome();
-renderPrograms();
-if (db.active) {
-  runWorkoutClock();
-  document.getElementById("mini-workout").style.display = "flex";
-}
+    if (ageInp) ageInp.value = p.age || "";
+    if (dobInp) dobInp.value = p.dob || "";
+    if (hInp) hInp.value = p.heightCm || "";
+    if (wInp) wInp.value = p.weightKg || "";
+    if (nInp) nInp.value = p.notes || "";
 
-(() => {
-  window.editSplit = openSplitEditorPage;
-  window.onSplitNameInput = onSplitNameInput;
-  window.openPicker = openPicker;
-  window.closePicker = closePicker;
-  window.createCustomEx = createCustomEx;
-  window.renderPickerList = renderPickerList;
+    const latest = (p.measurements || [])[p.measurements.length - 1] || {};
+    if (document.getElementById("m-arms")) document.getElementById("m-arms").value = latest.arms || "";
+    if (document.getElementById("m-waist")) document.getElementById("m-waist").value = latest.waist || "";
+    if (document.getElementById("m-stomach")) document.getElementById("m-stomach").value = latest.stomach || "";
+    if (document.getElementById("m-legs")) document.getElementById("m-legs").value = latest.legs || "";
+    if (document.getElementById("m-chest")) document.getElementById("m-chest").value = latest.chest || "";
+    if (document.getElementById("m-bw")) document.getElementById("m-bw").value = latest.bw || p.weightKg || "";
 
-  document.getElementById("btn-back-splits").addEventListener("click", closeSplitEditor);
-  document.getElementById("btn-open-split-picker").addEventListener("click", () => openPicker("split"));
-  document.getElementById("btn-open-workout-picker").addEventListener("click", () => openPicker("workout"));
-  document.getElementById("btn-close-picker").addEventListener("click", closePicker);
-  document.getElementById("btn-add-custom-ex").addEventListener("click", createCustomEx);
+    updateBmiBadge();
+    renderMeasurementsHistory();
+  };
+
+  window.maybePromptFirstLoginSetup = async function () {
+    if (window.gmProfile.onboarded) return;
+    window.gmProfile.onboarded = true;
+    saveProfileOnly();
+
+    const go = await window.gmConfirm({
+      badge: "NEW LIFTER",
+      title: "Set Up Your Lifter Profile?",
+      message: "Enter your age, date of birth, height, weight, and body measurements in the <strong>You</strong> tab so progress and gains are tracked accurately.",
+      confirmText: "Open You Tab",
+      cancelText: "Later"
+    });
+    if (go) window.switchTab("you");
+  };
+
+  /* -------------------- DOM EVENT BINDINGS -------------------- */
+  window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("brand-crest-btn")?.addEventListener("click", () => {
+      crestTapCount += 1;
+      clearTimeout(crestTapTimer);
+      crestTapTimer = setTimeout(() => { crestTapCount = 0; }, 1400);
+      if (crestTapCount >= 7) {
+        crestTapCount = 0;
+        triggerGodOverdriveEgg();
+      }
+    });
+
+    const volCard = document.getElementById("kpi-vol-card");
+    if (volCard) {
+      let pressTimer = null;
+      const onStart = () => {
+        pressTimer = setTimeout(() => {
+          const st = computeTotalStats();
+          const avg = st.sessions ? Math.round(st.volume / st.sessions) : 0;
+          window.gmShowToast(`EASTER EGG: Avg ${avg.toLocaleString()} kg per session across ${st.sessions} sessions.`);
+        }, 550);
+      };
+      const onEnd = () => clearTimeout(pressTimer);
+      volCard.addEventListener("pointerdown", onStart);
+      volCard.addEventListener("pointerup", onEnd);
+      volCard.addEventListener("pointerleave", onEnd);
+    }
+
+    document.getElementById("btn-back-splits")?.addEventListener("click", () => {
+      window.persist();
+      window.switchTab("programs");
+      renderPrograms();
+      window.renderHome();
+    });
+
+    document.getElementById("btn-open-split-picker")?.addEventListener("click", () => {
+      window.openPicker("split");
+    });
+
+    document.getElementById("btn-open-workout-picker")?.addEventListener("click", () => {
+      window.openPicker("workout");
+    });
+
+    document.getElementById("btn-close-picker")?.addEventListener("click", () => {
+      window.closePicker();
+    });
+
+    document.getElementById("btn-add-custom-ex")?.addEventListener("click", () => {
+      const inp = document.getElementById("custom-ex-inp");
+      const name = (inp?.value || "").trim();
+      if (!name) return;
+      const muscle = gmMuscle === "All" ? "General" : gmMuscle;
+      window.db.customExercises.push({ name, muscle });
+      if (inp) inp.value = "";
+      gmSelectExercise(name, muscle);
+    });
+
+    document.getElementById("you-dob")?.addEventListener("change", (e) => {
+      const calcAge = computeAgeFromDob(e.target.value);
+      const ageInp = document.getElementById("you-age");
+      if (calcAge !== null && ageInp) ageInp.value = String(calcAge);
+    });
+
+    document.getElementById("btn-save-profile")?.addEventListener("click", () => {
+      const dobVal = document.getElementById("you-dob")?.value || "";
+      const ageVal = document.getElementById("you-age")?.value || (computeAgeFromDob(dobVal) ?? "");
+      const hVal = document.getElementById("you-height")?.value || "";
+      const wVal = document.getElementById("you-weight")?.value || "";
+      const notesVal = (document.getElementById("you-notes")?.value || "").trim();
+
+      window.gmProfile = {
+        ...window.gmProfile,
+        onboarded: true,
+        age: ageVal,
+        dob: dobVal,
+        heightCm: hVal,
+        weightKg: wVal,
+        notes: notesVal
+      };
+      saveProfileOnly();
+      updateBmiBadge();
+      checkTextEasterEggs(notesVal);
+      window.gmShowToast("Profile saved.");
+    });
+
+    document.getElementById("btn-log-measurements")?.addEventListener("click", async () => {
+      const arms = parseFloat(document.getElementById("m-arms")?.value);
+      const waist = parseFloat(document.getElementById("m-waist")?.value);
+      const stomach = parseFloat(document.getElementById("m-stomach")?.value);
+      const legs = parseFloat(document.getElementById("m-legs")?.value);
+      const chest = parseFloat(document.getElementById("m-chest")?.value);
+      const bw = parseFloat(document.getElementById("m-bw")?.value);
+
+      const prev = (window.gmProfile.measurements || [])[window.gmProfile.measurements.length - 1] || null;
+      const positiveChanges = [];
+
+      if (prev) {
+        if (Number.isFinite(arms) && Number.isFinite(prev.arms) && arms > prev.arms) {
+          positiveChanges.push(`Arms: +${(arms - prev.arms).toFixed(1)}" (now ${arms}")`);
+        }
+        if (Number.isFinite(chest) && Number.isFinite(prev.chest) && chest > prev.chest) {
+          positiveChanges.push(`Chest: +${(chest - prev.chest).toFixed(1)}" (now ${chest}")`);
+        }
+        if (Number.isFinite(legs) && Number.isFinite(prev.legs) && legs > prev.legs) {
+          positiveChanges.push(`Legs: +${(legs - prev.legs).toFixed(1)}" (now ${legs}")`);
+        }
+        if (Number.isFinite(waist) && Number.isFinite(prev.waist) && waist < prev.waist) {
+          positiveChanges.push(`Waist tightened: -${(prev.waist - waist).toFixed(1)}" (now ${waist}")`);
+        }
+        if (Number.isFinite(stomach) && Number.isFinite(prev.stomach) && stomach < prev.stomach) {
+          positiveChanges.push(`Stomach tightened: -${(prev.stomach - stomach).toFixed(1)}" (now ${stomach}")`);
+        }
+      }
+
+      const now = new Date();
+      window.gmProfile.measurements.push({
+        date: now.toISOString(),
+        dateLabel: now.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+        arms: Number.isFinite(arms) ? arms : null,
+        waist: Number.isFinite(waist) ? waist : null,
+        stomach: Number.isFinite(stomach) ? stomach : null,
+        legs: Number.isFinite(legs) ? legs : null,
+        chest: Number.isFinite(chest) ? chest : null,
+        bw: Number.isFinite(bw) ? bw : null
+      });
+
+      if (Number.isFinite(bw)) {
+        window.gmProfile.weightKg = bw;
+        updateBmiBadge();
+      }
+      saveProfileOnly();
+      renderMeasurementsHistory();
+
+      if (positiveChanges.length > 0) {
+        await window.gmDialog({
+          badge: "PROGRESS LOGGED",
+          title: "Positive Frame Shift",
+          message: `<strong>${positiveChanges.join("<br>")}</strong><br><br>Consistency in the gym and kitchen is paying off.`,
+          confirmText: "Keep Going"
+        });
+      } else {
+        window.gmShowToast("Measurements logged.");
+      }
+    });
+
+    window.renderHome();
+  });
 })();
