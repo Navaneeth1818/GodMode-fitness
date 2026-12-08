@@ -1,0 +1,19 @@
+{
+  "name": "GOD MODE — Overload Tracker",
+  "short_name": "GOD MODE",
+  "description": "Custom workout programs, splits, live session timer, progressive overload logs, and weekly analytics.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090102",
+  "theme_color": "#090102",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
