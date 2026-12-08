@@ -892,3 +892,18 @@ if (db.active) {
   runWorkoutClock();
   document.getElementById("mini-workout").style.display = "flex";
 }
+
+(() => {
+  window.editSplit = openSplitEditorPage;
+  window.onSplitNameInput = onSplitNameInput;
+  window.openPicker = openPicker;
+  window.closePicker = closePicker;
+  window.createCustomEx = createCustomEx;
+  window.renderPickerList = renderPickerList;
+
+  document.getElementById("btn-back-splits").addEventListener("click", closeSplitEditor);
+  document.getElementById("btn-open-split-picker").addEventListener("click", () => openPicker("split"));
+  document.getElementById("btn-open-workout-picker").addEventListener("click", () => openPicker("workout"));
+  document.getElementById("btn-close-picker").addEventListener("click", closePicker);
+  document.getElementById("btn-add-custom-ex").addEventListener("click", createCustomEx);
+})();
