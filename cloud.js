@@ -30,6 +30,7 @@ let auth = null;
 let firestore = null;
 let currentUser = null;
 let syncTimeout = null;
+let syncPending = false;
 
 if (isConfigured) {
   const app = initializeApp(FIREBASE_CONFIG);
@@ -37,15 +38,51 @@ if (isConfigured) {
   firestore = getFirestore(app);
 }
 
-// Wrap existing persist() so every local save also debounces a cloud backup
+function scheduleCloudSync() {
+  clearTimeout(syncTimeout);
+  syncTimeout = setTimeout(() => {
+    syncTimeout = null;
+    if (document.querySelector(".overlay.open")) {
+      syncPending = true;
+      return;
+    }
+    syncPending = false;
+    pushLocalToCloud();
+  }, 1200);
+}
+
+// Wrap existing persist() so saves made in a modal sync after it closes
 const originalPersist = window.persist;
 window.persist = function () {
   if (typeof originalPersist === "function") originalPersist();
-  if (currentUser && firestore) {
+  if (!currentUser || !firestore) return;
+  if (document.querySelector(".overlay.open")) {
     clearTimeout(syncTimeout);
-    syncTimeout = setTimeout(() => pushLocalToCloud(), 800);
+    syncTimeout = null;
+    syncPending = true;
+    return;
   }
+  syncPending = false;
+  scheduleCloudSync();
 };
+
+const modalObserver = new MutationObserver(() => {
+  if (document.querySelector(".overlay.open")) {
+    if (syncTimeout !== null) {
+      clearTimeout(syncTimeout);
+      syncTimeout = null;
+      syncPending = true;
+    }
+    return;
+  }
+  if (syncPending && currentUser && firestore) {
+    syncPending = false;
+    scheduleCloudSync();
+  }
+});
+document.querySelectorAll(".overlay").forEach((overlay) => {
+  modalObserver.observe(overlay, { attributes: true, attributeFilter: ["class"] });
+});
 
 async function pushLocalToCloud() {
   if (!currentUser || !firestore) return;
