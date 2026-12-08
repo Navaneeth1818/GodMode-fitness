@@ -52,7 +52,8 @@ async function pullUserDataFromCloud(uid) {
         window.db = {
           programs: Array.isArray(data.ironlog.programs) ? data.ironlog.programs : window.db.programs,
           history: Array.isArray(data.ironlog.history) ? data.ironlog.history : window.db.history,
-          customExercises: Array.isArray(data.ironlog.customExercises) ? data.ironlog.customExercises : window.db.customExercises
+          customExercises: Array.isArray(data.ironlog.customExercises) ? data.ironlog.customExercises : window.db.customExercises,
+          calendarPlan: data.ironlog.calendarPlan && typeof data.ironlog.calendarPlan === "object" ? data.ironlog.calendarPlan : (window.db.calendarPlan || {})
         };
         localStorage.setItem("ironlog_v3", JSON.stringify(window.db));
       }
@@ -66,6 +67,7 @@ async function pullUserDataFromCloud(uid) {
       }
       if (typeof window.renderHome === "function") window.renderHome();
       if (typeof window.renderPrograms === "function") window.renderPrograms();
+      if (typeof window.renderStatsView === "function") window.renderStatsView();
       if (typeof window.renderYouView === "function") window.renderYouView();
     } else if (typeof window.maybePromptFirstLoginSetup === "function") {
       window.maybePromptFirstLoginSetup();
