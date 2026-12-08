@@ -2,6 +2,21 @@
   const STORAGE_KEY = "ironlog_v3";
   const PROFILE_KEY = "godmode_profile_v1";
 
+  /* -------------------- SYSTEM HAPTICS -------------------- */
+  window.gmHaptic = function (pattern = 12) {
+    try {
+      if (navigator && typeof navigator.vibrate === "function") {
+        navigator.vibrate(pattern);
+      }
+    } catch {}
+  };
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("button, .pick-row, .cal-cell, .brand")) {
+      window.gmHaptic(10);
+    }
+  }, { passive: true });
+
   const QUOTES = [
     "Grind now, glow later.",
     "Chasing goals, not perfection.",
@@ -376,7 +391,7 @@ const DEFAULT_EXERCISES = [
               name: "Pull & Legs Core",
               exercises: [
                 {
-                  name: "Barbell Squat",
+                  name: "Barbell Back Squat",
                   muscle: "Legs",
                   sets: [
                     { type: "W", kg: "", reps: "8", done: false },
@@ -399,13 +414,15 @@ const DEFAULT_EXERCISES = [
         }
       ],
       history: [],
-      customExercises: []
+      customExercises: [],
+      calendarPlan: {}
     };
   }
 
   function createDefaultProfile() {
     return {
       onboarded: false,
+      name: "",
       age: "",
       dob: "",
       heightCm: "",
@@ -423,7 +440,8 @@ const DEFAULT_EXERCISES = [
       return {
         programs: Array.isArray(parsed.programs) ? parsed.programs : createDefaultDb().programs,
         history: Array.isArray(parsed.history) ? parsed.history : [],
-        customExercises: Array.isArray(parsed.customExercises) ? parsed.customExercises : []
+        customExercises: Array.isArray(parsed.customExercises) ? parsed.customExercises : [],
+        calendarPlan: parsed.calendarPlan && typeof parsed.calendarPlan === "object" ? parsed.calendarPlan : {}
       };
     } catch {
       return createDefaultDb();
@@ -437,6 +455,7 @@ const DEFAULT_EXERCISES = [
       const p = JSON.parse(raw);
       return {
         onboarded: Boolean(p.onboarded),
+        name: p.name ?? "",
         age: p.age ?? "",
         dob: p.dob ?? "",
         heightCm: p.heightCm ?? "",
@@ -474,6 +493,14 @@ const DEFAULT_EXERCISES = [
     if (typeof window.gmOnDbUpdated === "function") {
       window.gmOnDbUpdated();
     }
+  };
+
+  window.toDateKey = function (d) {
+    const dt = d instanceof Date ? d : new Date(d);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const day = String(dt.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
   };
 
   /* -------------------- IN-APP THEMED MODAL & TOAST -------------------- */
@@ -553,15 +580,14 @@ const DEFAULT_EXERCISES = [
     return window.gmDialog({ badge, title, message, confirmText, cancelText, danger });
   };
 
-  /* -------------------- EASTER EGGS (10 TRIGGERS) -------------------- */
+  /* -------------------- EASTER EGGS -------------------- */
   let konamiIdx = 0;
   const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight"];
   let crestTapCount = 0;
   let crestTapTimer = null;
-  let godOverdriveUnlocked = false;
 
   function triggerGodOverdriveEgg() {
-    godOverdriveUnlocked = true;
+    window.gmHaptic([20, 40, 30]);
     const pill = document.getElementById("header-theme-pill");
     if (pill) pill.textContent = "OVERDRIVE UNLOCKED";
     window.gmShowToast("EASTER EGG: Secret Overload Protocol activated.");
@@ -657,7 +683,7 @@ const DEFAULT_EXERCISES = [
     }
   }, 6000);
 
-  /* -------------------- METRICS & HOME -------------------- */
+  /* -------------------- METRICS, PRs WITH REPS & GREETING -------------------- */
   function computeWorkoutVolume(w) {
     if (!w || !Array.isArray(w.exercises)) return 0;
     let total = 0;
@@ -672,7 +698,7 @@ const DEFAULT_EXERCISES = [
     return Math.round(total);
   }
 
-  function computeTotalStats() {
+  window.computeTotalStats = function () {
     const hist = window.db.history || [];
     let totalVol = 0;
     let prCount = 0;
@@ -682,17 +708,25 @@ const DEFAULT_EXERCISES = [
     chronological.forEach((sess) => {
       (sess.exercises || []).forEach((ex) => {
         const name = ex.name || "Lift";
-        let bestInSess = 0;
+        let bestKg = 0;
+        let bestReps = 0;
+
         (ex.sets || []).forEach((s) => {
           if (!s.done) return;
           const kg = parseFloat(s.kg) || 0;
-          const reps = parseFloat(s.reps) || 0;
+          const reps = parseInt(s.reps, 10) || 0;
           totalVol += kg * reps;
-          if (kg > bestInSess) bestInSess = kg;
+
+          if (kg > bestKg || (kg === bestKg && reps > bestReps)) {
+            bestKg = kg;
+            bestReps = reps;
+          }
         });
-        if (bestInSess > 0) {
-          if (!maxByLift[name] || bestInSess > maxByLift[name]) {
-            maxByLift[name] = bestInSess;
+
+        if (bestKg > 0) {
+          const prev = maxByLift[name];
+          if (!prev || bestKg > prev.kg || (bestKg === prev.kg && bestReps > prev.reps)) {
+            maxByLift[name] = { kg: bestKg, reps: bestReps };
             prCount += 1;
           }
         }
@@ -705,11 +739,36 @@ const DEFAULT_EXERCISES = [
       prs: prCount,
       maxByLift
     };
+  };
+
+  function getTimeGreeting() {
+    const hr = new Date().getHours();
+    let base = "Good evening";
+    if (hr >= 4 && hr < 12) base = "Good morning";
+    else if (hr >= 12 && hr < 17) base = "Good afternoon";
+    const userName = (window.gmProfile.name || "").trim();
+    return userName ? `${base}, ${userName}` : base;
   }
 
   window.renderHome = function () {
     renderQuoteWindow();
-    const st = computeTotalStats();
+    const greetEl = document.getElementById("home-greeting");
+    const planEl = document.getElementById("home-today-plan");
+    if (greetEl) greetEl.textContent = getTimeGreeting();
+
+    const todayKey = window.toDateKey(new Date());
+    const todayPlan = (window.db.calendarPlan || {})[todayKey];
+    if (planEl) {
+      if (todayPlan && todayPlan.type === "rest") {
+        planEl.textContent = "Scheduled: Rest & Recovery Day";
+      } else if (todayPlan && todayPlan.label) {
+        planEl.textContent = `Scheduled today: ${todayPlan.label}`;
+      } else {
+        planEl.textContent = "Ready for heavy iron.";
+      }
+    }
+
+    const st = window.computeTotalStats();
     const volEl = document.getElementById("kpi-vol");
     const sessEl = document.getElementById("kpi-sessions");
     const prsEl = document.getElementById("kpi-prs");
@@ -764,6 +823,13 @@ const DEFAULT_EXERCISES = [
   };
 
   window.quickStartLatest = function () {
+    const todayKey = window.toDateKey(new Date());
+    const todayPlan = (window.db.calendarPlan || {})[todayKey];
+    if (todayPlan && todayPlan.type === "workout" && todayPlan.progId) {
+      window.startWorkoutFromSplit(todayPlan.progId, Number(todayPlan.dayIdx) || 0);
+      return;
+    }
+
     const firstProg = (window.db.programs || [])[0];
     if (firstProg && firstProg.days && firstProg.days[0]) {
       window.startWorkoutFromSplit(firstProg.id, 0);
@@ -991,7 +1057,7 @@ const DEFAULT_EXERCISES = [
       const mOk = gmMuscle === "All" || muscle.toLowerCase() === gmMuscle.toLowerCase();
       const qOk = !q || name.toLowerCase().includes(q) || muscle.toLowerCase().includes(q);
       return mOk && qOk;
-    }).slice(0, 40);
+    }).slice(0, 45);
 
     if (!filtered.length) {
       listEl.innerHTML = `<p class="muted">No lifts matched. Add a custom one above.</p>`;
@@ -1037,7 +1103,7 @@ const DEFAULT_EXERCISES = [
 
   window.renderPickerList = gmRenderExercises;
 
-  /* -------------------- WORKOUT ARENA & TIMERS -------------------- */
+  /* -------------------- WORKOUT ARENA, TIMERS & SOCIAL SUMMARY CARD -------------------- */
   let sessionTimerId = null;
   let restTimerId = null;
   let restRemaining = 0;
@@ -1084,6 +1150,7 @@ const DEFAULT_EXERCISES = [
     const day = prog && prog.days ? prog.days[dayIdx] : null;
     if (!day) return;
 
+    window.gmHaptic([16, 30, 16]);
     window.activeWorkout = {
       title: day.name,
       elapsedSec: 0,
@@ -1106,6 +1173,7 @@ const DEFAULT_EXERCISES = [
   };
 
   window.startBlankWorkout = function () {
+    window.gmHaptic([16, 30, 16]);
     window.activeWorkout = {
       title: "Open Session",
       elapsedSec: 0,
@@ -1138,7 +1206,7 @@ const DEFAULT_EXERCISES = [
       if (restRemaining <= 0) {
         clearInterval(restTimerId);
         if (txt) txt.textContent = "DONE";
-        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        window.gmHaptic([120, 60, 120]);
         window.gmShowToast("Rest complete — next set.");
       }
     }, 1000);
@@ -1241,32 +1309,176 @@ const DEFAULT_EXERCISES = [
     if (!setObj) return;
     setObj.done = !setObj.done;
     if (setObj.done) {
+      window.gmHaptic([14, 24, 18]);
       checkNumberEasterEggs(setObj.kg, "kg");
       checkNumberEasterEggs(setObj.reps, "reps");
     }
     renderWorkoutActive();
   };
 
+  let lastShareSummary = null;
+
+  function openShareSummaryCard(summary) {
+    lastShareSummary = summary;
+    const backdrop = document.getElementById("gm-share-backdrop");
+    if (!backdrop) return;
+
+    document.getElementById("share-date-pill").textContent = summary.dateLabel.toUpperCase();
+    document.getElementById("share-sweep-tag").textContent = summary.cleanSweep ? "CLEAN SWEEP" : "SESSION LOGGED";
+    document.getElementById("share-workout-title").textContent = summary.title;
+    document.getElementById("share-user-line").textContent = summary.userName
+      ? `${summary.userName} • ${summary.exercisesCount} Exercises`
+      : `${summary.exercisesCount} Exercises Completed`;
+    document.getElementById("share-vol").textContent = `${summary.volume.toLocaleString()} kg`;
+    document.getElementById("share-dur").textContent = formatSec(summary.durationSec);
+    document.getElementById("share-prs").textContent = String(summary.newPrs);
+    document.getElementById("share-sets").textContent = String(summary.doneSets);
+    document.getElementById("share-top-lift").textContent = summary.topLiftText;
+
+    backdrop.classList.add("open");
+    backdrop.setAttribute("aria-hidden", "false");
+  }
+
+  function downloadShareCardPng(summary) {
+    if (!summary) return;
+    const c = document.createElement("canvas");
+    c.width = 900;
+    c.height = 1120;
+    const ctx = c.getContext("2d");
+
+    const styles = getComputedStyle(document.body);
+    const bg = styles.getPropertyValue("--bg").trim() || "#090102";
+    const accent = styles.getPropertyValue("--accent").trim() || "#ef4444";
+    const textCol = styles.getPropertyValue("--text").trim() || "#ffffff";
+    const mutedCol = styles.getPropertyValue("--muted").trim() || "#b89c9f";
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    const glow = ctx.createRadialGradient(220, 180, 20, 450, 450, 720);
+    glow.addColorStop(0, "rgba(255,255,255,0.14)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(48, 48, c.width - 96, c.height - 96);
+
+    ctx.fillStyle = accent;
+    ctx.font = "800 24px sans-serif";
+    ctx.fillText(summary.dateLabel.toUpperCase(), 92, 128);
+
+    ctx.fillStyle = textCol;
+    ctx.font = "900 54px sans-serif";
+    ctx.fillText(summary.title.slice(0, 24), 92, 205);
+
+    ctx.fillStyle = mutedCol;
+    ctx.font = "700 26px sans-serif";
+    ctx.fillText(summary.userName ? `${summary.userName} • ${summary.exercisesCount} Exercises` : `${summary.exercisesCount} Exercises`, 92, 252);
+
+    const boxes = [
+      { label: "VOLUME", val: `${summary.volume.toLocaleString()} kg`, x: 92, y: 315 },
+      { label: "DURATION", val: formatSec(summary.durationSec), x: 468, y: 315 },
+      { label: "NEW PRS", val: String(summary.newPrs), x: 92, y: 525 },
+      { label: "WORKING SETS", val: String(summary.doneSets), x: 468, y: 525 }
+    ];
+
+    boxes.forEach((b) => {
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fillRect(b.x, b.y, 340, 175);
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.strokeRect(b.x, b.y, 340, 175);
+
+      ctx.fillStyle = textCol;
+      ctx.font = "900 44px sans-serif";
+      ctx.fillText(b.val, b.x + 28, b.y + 88);
+
+      ctx.fillStyle = mutedCol;
+      ctx.font = "800 20px sans-serif";
+      ctx.fillText(b.label, b.x + 28, b.y + 134);
+    });
+
+    ctx.fillStyle = "rgba(255,255,255,0.07)";
+    ctx.fillRect(92, 745, 716, 92);
+    ctx.fillStyle = accent;
+    ctx.font = "800 25px sans-serif";
+    ctx.fillText(summary.topLiftText.slice(0, 48), 118, 800);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.18)";
+    ctx.beginPath();
+    ctx.moveTo(92, 930);
+    ctx.lineTo(808, 930);
+    ctx.stroke();
+
+    ctx.fillStyle = textCol;
+    ctx.font = "900 32px sans-serif";
+    ctx.fillText("GOD MODE", 92, 992);
+
+    ctx.fillStyle = mutedCol;
+    ctx.font = "700 22px sans-serif";
+    ctx.fillText("OVERLOAD & PHYSIQUE TRACKER", 445, 992);
+
+    const a = document.createElement("a");
+    a.href = c.toDataURL("image/png");
+    a.download = `godmode-session-${new Date().toISOString().slice(0, 10)}.png`;
+    a.click();
+    window.gmShowToast("Session card saved as PNG.");
+  }
+
   window.finishWorkout = function () {
     if (!window.activeWorkout) return;
+    const beforeStats = window.computeTotalStats();
     const vol = computeWorkoutVolume(window.activeWorkout);
     let totalSets = 0;
     let doneSets = 0;
+    let newPrs = 0;
+    let topLiftKg = 0;
+    let topLiftReps = 0;
+    let topLiftName = "";
+
     (window.activeWorkout.exercises || []).forEach((ex) => {
+      let exBestKg = 0;
+      let exBestReps = 0;
       (ex.sets || []).forEach((s) => {
         totalSets += 1;
-        if (s.done) doneSets += 1;
+        if (!s.done) return;
+        doneSets += 1;
+        const kg = parseFloat(s.kg) || 0;
+        const reps = parseInt(s.reps, 10) || 0;
+        if (kg > exBestKg || (kg === exBestKg && reps > exBestReps)) {
+          exBestKg = kg;
+          exBestReps = reps;
+        }
+        if (kg > topLiftKg || (kg === topLiftKg && reps > topLiftReps)) {
+          topLiftKg = kg;
+          topLiftReps = reps;
+          topLiftName = ex.name;
+        }
       });
-    });
-    const cleanSweep = totalSets > 0 && totalSets === doneSets;
 
+      if (exBestKg > 0) {
+        const prev = beforeStats.maxByLift[ex.name];
+        if (!prev || exBestKg > prev.kg || (exBestKg === prev.kg && exBestReps > prev.reps)) {
+          newPrs += 1;
+        }
+      }
+    });
+
+    const cleanSweep = totalSets > 0 && totalSets === doneSets;
     const now = new Date();
+    const dateLabel = now.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const title = window.activeWorkout.title || "Session";
+    const durationSec = window.activeWorkout.elapsedSec || 0;
+    const exercisesCount = (window.activeWorkout.exercises || []).length;
+
     window.db.history.push({
       id: `sess-${Date.now()}`,
       date: now.toISOString(),
-      dateLabel: now.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
-      title: window.activeWorkout.title || "Session",
-      durationSec: window.activeWorkout.elapsedSec || 0,
+      dateKey: window.toDateKey(now),
+      dateLabel,
+      title,
+      durationSec,
       volume: vol,
       cleanSweep,
       exercises: window.activeWorkout.exercises
@@ -1278,7 +1490,24 @@ const DEFAULT_EXERCISES = [
     window.persist();
     renderWorkoutView();
     window.switchTab("home");
-    window.gmShowToast(cleanSweep ? "Session saved • CLEAN SWEEP!" : "Session saved.");
+    window.gmHaptic([24, 45, 32]);
+
+    const topLiftText = topLiftName
+      ? `Top Lift: ${topLiftName} — ${topLiftKg} kg × ${topLiftReps}`
+      : `Completed ${doneSets} sets across ${exercisesCount} exercises`;
+
+    openShareSummaryCard({
+      title,
+      dateLabel,
+      userName: (window.gmProfile.name || "").trim(),
+      volume: vol,
+      durationSec,
+      newPrs,
+      doneSets,
+      exercisesCount,
+      cleanSweep,
+      topLiftText
+    });
   };
 
   window.discardWorkout = async function () {
@@ -1311,7 +1540,7 @@ const DEFAULT_EXERCISES = [
     syncMiniWorkout();
   }
 
-  /* -------------------- LIFTS DIRECTORY -------------------- */
+  /* -------------------- LIFTS DIRECTORY (SHOWS PR WEIGHT + REPS) -------------------- */
   let dirMuscle = "All";
 
   function renderDirMuscles() {
@@ -1337,16 +1566,17 @@ const DEFAULT_EXERCISES = [
     const q = (document.getElementById("dir-search")?.value || "").trim().toLowerCase();
     if (q) checkTextEasterEggs(q);
 
-    const stats = computeTotalStats();
+    const stats = window.computeTotalStats();
     const combined = [...DEFAULT_EXERCISES, ...(window.db.customExercises || [])];
     const filtered = combined.filter((item) => {
       const mOk = dirMuscle === "All" || (item.muscle || "").toLowerCase() === dirMuscle.toLowerCase();
       const qOk = !q || (item.name || "").toLowerCase().includes(q);
       return mOk && qOk;
-    }).slice(0, 30);
+    }).slice(0, 40);
 
     listEl.innerHTML = filtered.map((item) => {
       const pr = stats.maxByLift[item.name];
+      const badgeTxt = pr ? `PR: ${pr.kg} kg × ${pr.reps}` : "NO LOG";
       return `
         <div class="glass-card">
           <div class="card-head" style="margin-bottom:0;">
@@ -1354,7 +1584,7 @@ const DEFAULT_EXERCISES = [
               <div class="card-title lift-title">${item.name}</div>
               <div class="muted">${item.muscle || "General"}</div>
             </div>
-            <span class="glass-pill">${pr ? `PR: ${pr} kg` : "NO LOG"}</span>
+            <span class="glass-pill">${badgeTxt}</span>
           </div>
         </div>
       `;
@@ -1420,12 +1650,14 @@ const DEFAULT_EXERCISES = [
 
   window.renderYouView = function () {
     const p = window.gmProfile;
+    const nameInp = document.getElementById("you-name");
     const ageInp = document.getElementById("you-age");
     const dobInp = document.getElementById("you-dob");
     const hInp = document.getElementById("you-height");
     const wInp = document.getElementById("you-weight");
     const nInp = document.getElementById("you-notes");
 
+    if (nameInp) nameInp.value = p.name || "";
     if (ageInp) ageInp.value = p.age || "";
     if (dobInp) dobInp.value = p.dob || "";
     if (hInp) hInp.value = p.heightCm || "";
@@ -1452,7 +1684,7 @@ const DEFAULT_EXERCISES = [
     const go = await window.gmConfirm({
       badge: "NEW LIFTER",
       title: "Set Up Your Lifter Profile?",
-      message: "Enter your age, date of birth, height, weight, and body measurements in the <strong>You</strong> tab so progress and gains are tracked accurately.",
+      message: "Enter your name, age, date of birth, height, weight, and body measurements in the <strong>You</strong> tab so greetings and gains are tracked accurately.",
       confirmText: "Open You Tab",
       cancelText: "Later"
     });
@@ -1461,6 +1693,18 @@ const DEFAULT_EXERCISES = [
 
   /* -------------------- DOM EVENT BINDINGS -------------------- */
   window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("btn-close-share-card")?.addEventListener("click", () => {
+      const backdrop = document.getElementById("gm-share-backdrop");
+      if (backdrop) {
+        backdrop.classList.remove("open");
+        backdrop.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    document.getElementById("btn-download-share-card")?.addEventListener("click", () => {
+      downloadShareCardPng(lastShareSummary);
+    });
+
     document.getElementById("brand-crest-btn")?.addEventListener("click", () => {
       crestTapCount += 1;
       clearTimeout(crestTapTimer);
@@ -1476,7 +1720,7 @@ const DEFAULT_EXERCISES = [
       let pressTimer = null;
       const onStart = () => {
         pressTimer = setTimeout(() => {
-          const st = computeTotalStats();
+          const st = window.computeTotalStats();
           const avg = st.sessions ? Math.round(st.volume / st.sessions) : 0;
           window.gmShowToast(`EASTER EGG: Avg ${avg.toLocaleString()} kg per session across ${st.sessions} sessions.`);
         }, 550);
@@ -1523,6 +1767,7 @@ const DEFAULT_EXERCISES = [
     });
 
     document.getElementById("btn-save-profile")?.addEventListener("click", () => {
+      const nameVal = (document.getElementById("you-name")?.value || "").trim();
       const dobVal = document.getElementById("you-dob")?.value || "";
       const ageVal = document.getElementById("you-age")?.value || (computeAgeFromDob(dobVal) ?? "");
       const hVal = document.getElementById("you-height")?.value || "";
@@ -1532,6 +1777,7 @@ const DEFAULT_EXERCISES = [
       window.gmProfile = {
         ...window.gmProfile,
         onboarded: true,
+        name: nameVal,
         age: ageVal,
         dob: dobVal,
         heightCm: hVal,
@@ -1541,6 +1787,7 @@ const DEFAULT_EXERCISES = [
       saveProfileOnly();
       updateBmiBadge();
       checkTextEasterEggs(notesVal);
+      window.renderHome();
       window.gmShowToast("Profile saved.");
     });
 
@@ -1593,6 +1840,7 @@ const DEFAULT_EXERCISES = [
       renderMeasurementsHistory();
 
       if (positiveChanges.length > 0) {
+        window.gmHaptic([25, 45, 35]);
         await window.gmDialog({
           badge: "PROGRESS LOGGED",
           title: "Positive Frame Shift",
@@ -1605,5 +1853,8 @@ const DEFAULT_EXERCISES = [
     });
 
     window.renderHome();
+    if (typeof window.renderStatsView === "function") {
+      window.renderStatsView();
+    }
   });
 })();
