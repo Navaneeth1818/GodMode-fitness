@@ -129,6 +129,7 @@ let activeProgId = null;
 let activeSplitId = null;
 let pickerMode = "split";
 let swapTargetIdx = null;
+let resumeSplitAfterPicker = false;
 let muscleFilter = "All";
 let pickerSearchTimer = null;
 let dirMuscleFilter = "All";
@@ -407,6 +408,13 @@ function delSplitEx(ei) {
 function openPicker(mode, idx = null) {
   pickerMode = mode;
   swapTargetIdx = idx;
+  const splitOv = document.getElementById("split-overlay");
+  if (splitOv && splitOv.classList.contains("open")) {
+    splitOv.classList.remove("open");
+    resumeSplitAfterPicker = true;
+  } else {
+    resumeSplitAfterPicker = false;
+  }
   muscleFilter = "All";
   clearTimeout(pickerSearchTimer);
   pickerSearchTimer = null;
@@ -424,6 +432,14 @@ function closePicker() {
   clearTimeout(pickerSearchTimer);
   pickerSearchTimer = null;
   document.getElementById("picker-overlay").classList.remove("open");
+  if (resumeSplitAfterPicker) {
+    resumeSplitAfterPicker = false;
+    const splitOv = document.getElementById("split-overlay");
+    if (splitOv) {
+      splitOv.classList.add("open");
+      if (typeof renderSplitSheet === "function") renderSplitSheet();
+    }
+  }
   if (window.GODMODE_BG) window.GODMODE_BG.syncModalState();
 }
 
@@ -531,7 +547,6 @@ function addPickedEx(name, muscle) {
     });
     persist();
     closePicker();
-    renderSplitSheet();
   } else if (pickerMode === "workout" && db.active) {
     db.active.exercises.push({
       plannedName: null,
