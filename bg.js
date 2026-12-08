@@ -3,7 +3,6 @@
   if (!canvas) return;
   const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
 
-  // 0.4x resolution + soft gradients eliminates expensive CSS blur() GPU passes
   let w = 192;
   let h = 340;
   const resize = () => {
@@ -16,79 +15,119 @@
   const THEME_PALETTES = {
     amoled: {
       base: "#000000",
-      wash: ["rgba(226, 232, 240, 0.12)", "rgba(125, 211, 252, 0.06)", "rgba(0, 0, 0, 0)"],
+      wash: ["rgba(255, 255, 255, 0.03)", "rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"],
       shapes: [
-        "rgba(248, 250, 252, 0.24)",
-        "rgba(186, 230, 253, 0.22)",
-        "rgba(226, 232, 240, 0.20)",
-        "rgba(125, 211, 252, 0.18)",
-        "rgba(241, 245, 249, 0.20)"
+        "rgba(255, 255, 255, 0.07)",
+        "rgba(255, 255, 255, 0.05)",
+        "rgba(255, 255, 255, 0.06)",
+        "rgba(255, 255, 255, 0.04)",
+        "rgba(255, 255, 255, 0.05)"
       ],
-      speed: 0.9,
-      beastLightning: false
+      speed: 0.65
     },
     forest: {
       base: "#07100c",
-      wash: ["rgba(134, 239, 172, 0.13)", "rgba(52, 211, 153, 0.07)", "rgba(7, 16, 12, 0)"],
+      wash: ["rgba(134, 239, 172, 0.12)", "rgba(52, 211, 153, 0.06)", "rgba(7, 16, 12, 0)"],
       shapes: [
-        "rgba(134, 239, 172, 0.24)",
-        "rgba(110, 231, 183, 0.22)",
-        "rgba(167, 243, 208, 0.20)",
-        "rgba(74, 222, 128, 0.18)",
-        "rgba(153, 246, 228, 0.18)"
+        "rgba(134, 239, 172, 0.22)",
+        "rgba(110, 231, 183, 0.19)",
+        "rgba(167, 243, 208, 0.17)",
+        "rgba(74, 222, 128, 0.16)",
+        "rgba(153, 246, 228, 0.16)"
       ],
-      speed: 0.8,
-      beastLightning: false
+      speed: 0.75
     },
     beast: {
       base: "#090102",
-      wash: ["rgba(239, 68, 68, 0.20)", "rgba(249, 115, 22, 0.10)", "rgba(9, 1, 2, 0)"],
+      wash: ["rgba(239, 68, 68, 0.18)", "rgba(249, 115, 22, 0.08)", "rgba(9, 1, 2, 0)"],
       shapes: [
-        "rgba(239, 68, 68, 0.28)",
-        "rgba(220, 38, 38, 0.25)",
-        "rgba(249, 115, 22, 0.22)",
-        "rgba(185, 28, 28, 0.24)",
-        "rgba(251, 146, 60, 0.20)"
+        "rgba(239, 68, 68, 0.24)",
+        "rgba(220, 38, 38, 0.21)",
+        "rgba(249, 115, 22, 0.18)",
+        "rgba(185, 28, 28, 0.20)",
+        "rgba(251, 146, 60, 0.16)"
       ],
-      speed: 1.2,
-      beastLightning: true
+      speed: 1.0
     }
   };
 
-  let randomPalette = null;
-  function generateRandomPalette() {
-    const hueA = Math.floor(Math.random() * 360);
-    const hueB = (hueA + 65 + Math.floor(Math.random() * 140)) % 360;
-    const hueC = (hueB + 85) % 360;
-    randomPalette = {
-      base: "#07080e",
-      wash: [
-        `hsla(${hueA}, 85%, 60%, 0.15)`,
-        `hsla(${hueB}, 85%, 58%, 0.09)`,
-        "rgba(7, 8, 14, 0)"
-      ],
+  const MATERIAL_PALETTES = {
+    crimson: {
+      base: "#12090c",
+      wash: ["rgba(251, 113, 133, 0.16)", "rgba(244, 63, 94, 0.08)", "rgba(18, 9, 12, 0)"],
       shapes: [
-        `hsla(${hueA}, 90%, 64%, 0.24)`,
-        `hsla(${hueB}, 88%, 62%, 0.22)`,
-        `hsla(${hueC}, 85%, 60%, 0.20)`,
-        `hsla(${(hueA + 30) % 360}, 92%, 66%, 0.19)`,
-        `hsla(${(hueB + 40) % 360}, 86%, 58%, 0.18)`
+        "rgba(251, 113, 133, 0.22)",
+        "rgba(253, 164, 175, 0.19)",
+        "rgba(244, 63, 94, 0.18)",
+        "rgba(254, 205, 211, 0.16)",
+        "rgba(225, 29, 72, 0.18)"
       ],
-      speed: 1.1,
-      beastLightning: false
-    };
+      speed: 0.9
+    },
+    cobalt: {
+      base: "#08101c",
+      wash: ["rgba(56, 189, 248, 0.16)", "rgba(2, 132, 199, 0.08)", "rgba(8, 16, 28, 0)"],
+      shapes: [
+        "rgba(56, 189, 248, 0.22)",
+        "rgba(125, 211, 252, 0.19)",
+        "rgba(14, 165, 233, 0.18)",
+        "rgba(186, 230, 253, 0.16)",
+        "rgba(3, 105, 161, 0.18)"
+      ],
+      speed: 0.9
+    },
+    emerald: {
+      base: "#071310",
+      wash: ["rgba(52, 211, 153, 0.16)", "rgba(5, 150, 105, 0.08)", "rgba(7, 19, 16, 0)"],
+      shapes: [
+        "rgba(52, 211, 153, 0.22)",
+        "rgba(110, 231, 183, 0.19)",
+        "rgba(16, 185, 129, 0.18)",
+        "rgba(167, 243, 208, 0.16)",
+        "rgba(4, 120, 87, 0.18)"
+      ],
+      speed: 0.9
+    },
+    amber: {
+      base: "#130e07",
+      wash: ["rgba(251, 191, 36, 0.16)", "rgba(217, 119, 6, 0.08)", "rgba(19, 14, 7, 0)"],
+      shapes: [
+        "rgba(251, 191, 36, 0.22)",
+        "rgba(252, 211, 77, 0.19)",
+        "rgba(245, 158, 11, 0.18)",
+        "rgba(253, 230, 138, 0.16)",
+        "rgba(180, 83, 9, 0.18)"
+      ],
+      speed: 0.9
+    },
+    violet: {
+      base: "#0f0919",
+      wash: ["rgba(192, 132, 252, 0.16)", "rgba(126, 34, 206, 0.08)", "rgba(15, 9, 25, 0)"],
+      shapes: [
+        "rgba(192, 132, 252, 0.22)",
+        "rgba(216, 180, 254, 0.19)",
+        "rgba(168, 85, 247, 0.18)",
+        "rgba(233, 213, 255, 0.16)",
+        "rgba(107, 33, 168, 0.18)"
+      ],
+      speed: 0.9
+    }
+  };
+
+  function getActivePalette() {
+    const theme = document.body.dataset.theme || "beast";
+    if (theme === "material") {
+      const matKey = document.body.dataset.matPalette || "crimson";
+      return MATERIAL_PALETTES[matKey] || MATERIAL_PALETTES.crimson;
+    }
+    return THEME_PALETTES[theme] || THEME_PALETTES.beast;
   }
-  generateRandomPalette();
 
   let rafId = null;
   let isPaused = false;
 
-  function isModalOpen() {
-    return Boolean(document.querySelector(".overlay.open"));
-  }
-
-  function updateRunState() {
-    const shouldPause = document.hidden || isModalOpen();
+  function syncPauseState() {
+    const shouldPause = document.hidden;
     if (shouldPause && !isPaused) {
       isPaused = true;
       if (rafId) cancelAnimationFrame(rafId);
@@ -100,30 +139,24 @@
     }
   }
 
-  document.addEventListener("visibilitychange", updateRunState);
+  document.addEventListener("visibilitychange", syncPauseState);
 
   window.GODMODE_BG = {
-    setTheme(mode) {
-      if (mode === "random" && !randomPalette) generateRandomPalette();
+    setTheme() {
+      syncPauseState();
     },
     rerollRandom() {
-      generateRandomPalette();
+      syncPauseState();
     },
-    syncModalState: updateRunState
+    syncModalState: syncPauseState
   };
 
-  function getActivePalette() {
-    const mode = document.body.dataset.theme || "beast";
-    if (mode === "random") return randomPalette;
-    return THEME_PALETTES[mode] || THEME_PALETTES.beast;
-  }
-
   const shapes = [
-    { type: "dumbbell", x: 45,  y: 75,  size: 38, angle: -0.45, va: 0.004,  vx: 0.22,  vy: 0.16 },
-    { type: "plate",    x: 145, y: 130, size: 40, angle: 0.2,   va: -0.005, vx: -0.20, vy: 0.18 },
-    { type: "dumbbell", x: 135, y: 250, size: 40, angle: 0.6,   va: -0.004, vx: -0.22, vy: -0.17 },
-    { type: "plate",    x: 42,  y: 230, size: 34, angle: 0.9,   va: 0.005,  vx: 0.19,  vy: -0.19 },
-    { type: "barbell",  x: 96,  y: 175, size: 56, angle: -0.25, va: 0.003,  vx: 0.15,  vy: 0.12 }
+    { type: "dumbbell", x: 45,  y: 75,  size: 36, angle: -0.45, va: 0.0035, vx: 0.20,  vy: 0.15 },
+    { type: "plate",    x: 145, y: 130, size: 38, angle: 0.2,   va: -0.004, vx: -0.18, vy: 0.17 },
+    { type: "dumbbell", x: 135, y: 250, size: 38, angle: 0.6,   va: -0.0035,vx: -0.20, vy: -0.16 },
+    { type: "plate",    x: 42,  y: 230, size: 32, angle: 0.9,   va: 0.004,  vx: 0.17,  vy: -0.18 },
+    { type: "barbell",  x: 96,  y: 175, size: 52, angle: -0.25, va: 0.0025, vx: 0.14,  vy: 0.11 }
   ];
 
   function drawDumbbell(s) {
@@ -160,7 +193,6 @@
     });
   }
 
-  let lightningAlpha = 0;
   let t = 0;
   let lastFrame = 0;
 
@@ -168,13 +200,12 @@
     if (isPaused) return;
     rafId = requestAnimationFrame(animate);
 
-    // 24fps cap (~42ms) — smooth ambient motion with minimal phone battery/GPU draw
     if (now - lastFrame < 42) return;
     lastFrame = now;
 
     const pal = getActivePalette();
     const spd = pal.speed || 1;
-    t += 0.024 * spd;
+    t += 0.022 * spd;
 
     ctx.fillStyle = pal.base;
     ctx.fillRect(0, 0, w, h);
@@ -193,42 +224,21 @@
     ctx.fillStyle = washGrad;
     ctx.fillRect(0, 0, w, h);
 
-    if (pal.beastLightning) {
-      if (Math.random() < 0.014) lightningAlpha = 0.42;
-      if (lightningAlpha > 0.02) {
-        ctx.save();
-        ctx.strokeStyle = `rgba(254, 202, 202, ${lightningAlpha})`;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        let lx = w * (0.2 + Math.random() * 0.6);
-        let ly = 0;
-        ctx.moveTo(lx, ly);
-        while (ly < h * 0.75) {
-          lx += (Math.random() - 0.5) * 18;
-          ly += 16 + Math.random() * 14;
-          ctx.lineTo(lx, ly);
-        }
-        ctx.stroke();
-        ctx.restore();
-        lightningAlpha *= 0.80;
-      }
-    }
-
     shapes.forEach((item, idx) => {
       const col = pal.shapes[idx % pal.shapes.length];
-      item.vx += (Math.random() - 0.5) * 0.02 * spd;
-      item.vy += (Math.random() - 0.5) * 0.02 * spd;
-      item.vx = Math.max(-0.4 * spd, Math.min(0.4 * spd, item.vx));
-      item.vy = Math.max(-0.4 * spd, Math.min(0.4 * spd, item.vy));
+      item.vx += (Math.random() - 0.5) * 0.018 * spd;
+      item.vy += (Math.random() - 0.5) * 0.018 * spd;
+      item.vx = Math.max(-0.38 * spd, Math.min(0.38 * spd, item.vx));
+      item.vy = Math.max(-0.38 * spd, Math.min(0.38 * spd, item.vy));
 
       item.x += item.vx;
       item.y += item.vy;
       item.angle += item.va * spd;
 
-      if (item.x < -16) item.vx += 0.03;
-      if (item.x > w + 16) item.vx -= 0.03;
-      if (item.y < -16) item.vy += 0.03;
-      if (item.y > h + 16) item.vy -= 0.03;
+      if (item.x < -16) item.vx += 0.025;
+      if (item.x > w + 16) item.vx -= 0.025;
+      if (item.y < -16) item.vy += 0.025;
+      if (item.y > h + 16) item.vy -= 0.025;
 
       ctx.save();
       ctx.translate(item.x, item.y);
