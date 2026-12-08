@@ -129,7 +129,7 @@ let activeProgId = null;
 let activeSplitId = null;
 let pickerMode = "split";
 let swapTargetIdx = null;
-let resumeSplitAfterPicker = false;
+let pickerReturnTab = "programs";
 let muscleFilter = "All";
 let pickerSearchTimer = null;
 let dirMuscleFilter = "All";
@@ -144,8 +144,12 @@ function persist() {
 function switchTab(tab) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById("view-" + tab).classList.add("active");
-  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+  const view = document.getElementById("view-" + tab);
+  if (!view) return;
+  view.classList.add("active");
+  const navTab = tab === "split-editor" ? "programs" : tab === "picker" ? pickerReturnTab === "split-editor" ? "programs" : "workout" : tab;
+  const navButton = document.querySelector(`.nav-btn[data-tab="${navTab}"]`);
+  if (navButton) navButton.classList.add("active");
 
   document.getElementById("mini-workout").style.display = (db.active && tab !== "workout") ? "flex" : "none";
 
@@ -285,7 +289,7 @@ function addSplit(pid) {
   p.splits.push(s);
   persist();
   renderPrograms();
-  openSplitModal(pid, s.id);
+  openSplitEditorPage(pid, s.id);
 }
 
 function renderPrograms() {
@@ -310,7 +314,7 @@ function renderPrograms() {
             <div class="muted">${s.exercises.map(e => e.name).join(" • ") || "No exercises yet"}</div>
           </div>
           <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button class="glass-btn btn-sm" onclick="openSplitModal('${p.id}','${s.id}')">Edit</button>
+            <button class="glass-btn btn-sm" onclick="openSplitEditorPage('${p.id}','${s.id}')">Edit</button>
             <button class="glass-primary btn-sm" style="width:auto;" onclick="startSplit('${p.id}','${s.id}')">▶</button>
           </div>
         </div>
@@ -319,22 +323,24 @@ function renderPrograms() {
   `).join("");
 }
 
-function openSplitModal(pid, sid) {
+function openSplitEditorPage(pid, sid) {
   activeProgId = pid;
   activeSplitId = sid;
   const p = db.programs.find(x => x.id === pid);
-  const s = p.splits.find(x => x.id === sid);
+  const s = p && p.splits.find(x => x.id === sid);
+  if (!p || !s) return;
   document.getElementById("split-sheet-title").textContent = p.name;
   document.getElementById("split-name-inp").value = s.name;
   renderSplitSheet();
-  document.getElementById("split-overlay").classList.add("open");
-  if (window.GODMODE_BG) window.GODMODE_BG.syncModalState();
+  switchTab("split-editor");
+  window.scrollTo(0, 0);
 }
 
-function closeSplitModal() {
-  document.getElementById("split-overlay").classList.remove("open");
+function closeSplitEditor() {
+  persist();
+  switchTab("programs");
   renderPrograms();
-  if (window.GODMODE_BG) window.GODMODE_BG.syncModalState();
+  renderHome();
 }
 
 function onSplitNameInput(val) {
@@ -350,6 +356,7 @@ function getCurrentSplit() {
 function renderSplitSheet() {
   const s = getCurrentSplit();
   const box = document.getElementById("split-ex-box");
+  if (!box) return;
   if (!s || !s.exercises.length) {
     box.innerHTML = `<p class="muted" style="margin-bottom:8px;">No exercises in this split yet.</p>`;
     return;
@@ -408,13 +415,7 @@ function delSplitEx(ei) {
 function openPicker(mode, idx = null) {
   pickerMode = mode;
   swapTargetIdx = idx;
-  const splitOv = document.getElementById("split-overlay");
-  if (splitOv && splitOv.classList.contains("open")) {
-    splitOv.classList.remove("open");
-    resumeSplitAfterPicker = true;
-  } else {
-    resumeSplitAfterPicker = false;
-  }
+  pickerReturnTab = mode === "split" ? "split-editor" : "workout";
   muscleFilter = "All";
   clearTimeout(pickerSearchTimer);
   pickerSearchTimer = null;
@@ -423,24 +424,17 @@ function openPicker(mode, idx = null) {
   document.getElementById("pick-search").value = "";
   renderMuscleChips();
   renderPickerList();
-  document.getElementById("picker-overlay").classList.add("open");
+  switchTab("picker");
+  window.scrollTo(0, 0);
   setTimeout(() => document.getElementById("pick-search").focus(), 40);
-  if (window.GODMODE_BG) window.GODMODE_BG.syncModalState();
 }
 
 function closePicker() {
   clearTimeout(pickerSearchTimer);
   pickerSearchTimer = null;
-  document.getElementById("picker-overlay").classList.remove("open");
-  if (resumeSplitAfterPicker) {
-    resumeSplitAfterPicker = false;
-    const splitOv = document.getElementById("split-overlay");
-    if (splitOv) {
-      splitOv.classList.add("open");
-      if (typeof renderSplitSheet === "function") renderSplitSheet();
-    }
-  }
-  if (window.GODMODE_BG) window.GODMODE_BG.syncModalState();
+  if (pickerReturnTab === "split-editor") renderSplitSheet();
+  switchTab(pickerReturnTab);
+  window.scrollTo(0, 0);
 }
 
 function renderMuscleChips() {
