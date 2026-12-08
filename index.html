@@ -67,15 +67,19 @@
 
   <div id="gm-toast-banner" class="gm-toast" aria-live="polite"></div>
 
-  <!-- HOME (Decluttered + Auto-Rotating Quote Window) -->
+  <!-- HOME -->
   <div id="view-home" class="container view active">
-    <div class="glass-hero">
-      <div class="hero-top-row">
-        <span class="mini-tag">AUTO-WINDOW • 6S</span>
-        <button class="glass-fire btn-sm" onclick="quickStartLatest()">
-          <svg class="svg-ico-sm"><use href="#ico-play" /></svg> Enter Arena
-        </button>
+    <div class="greet-bar">
+      <div>
+        <div class="greet-title" id="home-greeting">Good evening</div>
+        <div class="muted" id="home-today-plan">Ready for heavy iron.</div>
       </div>
+      <button class="glass-fire btn-sm" onclick="quickStartLatest()">
+        <svg class="svg-ico-sm"><use href="#ico-play" /></svg> Enter Arena
+      </button>
+    </div>
+
+    <div class="glass-hero">
       <div class="hero-quote-wrap">
         <div class="hero-quote" id="home-quote"></div>
       </div>
@@ -198,32 +202,32 @@
     </div>
   </div>
 
-  <!-- LIFTS (Decluttered) -->
+  <!-- LIFTS (PRs + Reps Shown) -->
   <div id="view-exercises" class="container view">
     <div class="glass-card">
-      <div class="card-title" style="margin-bottom:8px;">Lift Intel</div>
-      <input type="text" id="dir-search" placeholder="Search lift..." oninput="renderDirectory()" />
+      <div class="card-title" style="margin-bottom:8px;">Lift Intel &amp; PRs</div>
+      <input type="text" id="dir-search" placeholder="Search 300+ lifts..." oninput="renderDirectory()" />
       <div id="dir-muscles" class="muscle-strip"></div>
     </div>
     <div id="dir-list"></div>
   </div>
 
-  <!-- STATS (Streaks + Bar Chart + Overload Intelligence) -->
+  <!-- STATS (Interactive Calendar + Weekly Planner + Streaks + Bar Chart + Intelligence) -->
   <div id="view-stats" class="container view">
-    <div class="glass-card" id="stats-dynamic-root">
-      <div class="card-title" style="margin-bottom:6px;">Performance &amp; Intelligence</div>
-      <p class="muted">Calculating streaks, volume bars, and overload targets...</p>
-    </div>
+    <div id="stats-dynamic-root"></div>
   </div>
 
-  <!-- YOU (Profile Onboarding + Body Measurements & Gain Celebrations) -->
+  <!-- YOU (Name + Profile + Measurements + Gain Celebrations) -->
   <div id="view-you" class="container view">
     <div class="glass-card">
       <div class="card-head">
         <div class="card-title">Lifter Profile</div>
-        <span class="glass-pill" id="you-bmi-pill">READY</span>
+        <span class="glass-pill" id="you-bmi-pill">PROFILE</span>
       </div>
-      <p class="muted" style="margin-bottom:10px;">Update your core stats and date of birth anytime.</p>
+      <div style="margin-bottom:8px;">
+        <label class="field-lbl" for="you-name">Your Name</label>
+        <input type="text" id="you-name" placeholder="e.g., Navaneeth" />
+      </div>
       <div class="form-grid-2">
         <div>
           <label class="field-lbl" for="you-age">Age</label>
@@ -244,7 +248,7 @@
       </div>
       <div style="margin-top:8px;">
         <label class="field-lbl" for="you-notes">Health &amp; Training Focus</label>
-        <input type="text" id="you-notes" placeholder="e.g., Bulking upper frame, watch lower back, 3L+ water" />
+        <input type="text" id="you-notes" placeholder="e.g., Upper frame bulk, keep waist tight" />
       </div>
       <button class="glass-primary" style="margin-top:10px;" id="btn-save-profile">Save Profile</button>
     </div>
@@ -360,13 +364,61 @@
     </nav>
   </div>
 
-  <!-- THEMED IN-APP MODAL (Confirm / Alert / Gain Celebration / First-Login Setup) -->
+  <!-- THEMED IN-APP MODAL -->
   <div id="gm-modal-backdrop" class="gm-modal-backdrop" aria-hidden="true">
     <div class="gm-modal-card" role="dialog" aria-modal="true" aria-labelledby="gm-modal-title">
       <div class="gm-modal-badge" id="gm-modal-badge">SYSTEM</div>
       <div class="gm-modal-title" id="gm-modal-title">Confirm Action</div>
       <div class="gm-modal-body" id="gm-modal-body"></div>
       <div class="gm-modal-actions" id="gm-modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- SOCIAL-READY WORKOUT SUMMARY CARD MODAL -->
+  <div id="gm-share-backdrop" class="gm-modal-backdrop" aria-hidden="true">
+    <div class="gm-share-wrap">
+      <div id="gm-share-card" class="gm-share-card">
+        <div class="share-top-meta">
+          <span class="glass-pill" id="share-date-pill">SESSION COMPLETE</span>
+          <span class="share-tag" id="share-sweep-tag">VERIFIED LOG</span>
+        </div>
+        <div class="share-title" id="share-workout-title">Push Day</div>
+        <div class="share-user" id="share-user-line">Lifter Session</div>
+
+        <div class="share-metrics-grid">
+          <div class="share-metric">
+            <div class="share-m-val" id="share-vol">0 kg</div>
+            <div class="share-m-lbl">Volume</div>
+          </div>
+          <div class="share-metric">
+            <div class="share-m-val" id="share-dur">00:00</div>
+            <div class="share-m-lbl">Duration</div>
+          </div>
+          <div class="share-metric">
+            <div class="share-m-val" id="share-prs">0</div>
+            <div class="share-m-lbl">New PRs</div>
+          </div>
+          <div class="share-metric">
+            <div class="share-m-val" id="share-sets">0</div>
+            <div class="share-m-lbl">Working Sets</div>
+          </div>
+        </div>
+
+        <div class="share-highlight-box" id="share-top-lift">Top Lift: —</div>
+
+        <div class="share-footer-brand">
+          <div class="share-brand-left">
+            <span class="brand-mark" style="width:24px; height:24px;"><svg class="svg-ico" style="width:14px; height:14px;"><use href="#ico-god-crest" /></svg></span>
+            <span class="brand-wordmark" style="font-size:0.86rem; letter-spacing:0.08em;">GOD<b>MODE</b></span>
+          </div>
+          <span class="muted" style="font-size:0.68rem;">OVERLOAD TRACKER</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" class="glass-primary" style="flex:1;" id="btn-download-share-card">Save Card PNG</button>
+        <button type="button" class="glass-btn" id="btn-close-share-card">Done</button>
+      </div>
     </div>
   </div>
 
