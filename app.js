@@ -130,6 +130,7 @@ let activeSplitId = null;
 let pickerMode = "split";
 let swapTargetIdx = null;
 let muscleFilter = "All";
+let pickerSearchTimer = null;
 let dirMuscleFilter = "All";
 let restTimer = null;
 let restLeft = 0;
@@ -326,11 +327,13 @@ function openSplitModal(pid, sid) {
   document.getElementById("split-name-inp").value = s.name;
   renderSplitSheet();
   document.getElementById("split-overlay").classList.add("open");
+  if (window.GODMODE_BG) window.GODMODE_BG.syncModalState();
 }
 
 function closeSplitModal() {
   document.getElementById("split-overlay").classList.remove("open");
   renderPrograms();
+  if (window.GODMODE_BG) window.GODMODE_BG.syncModalState();
 }
 
 function onSplitNameInput(val) {
@@ -405,6 +408,8 @@ function openPicker(mode, idx = null) {
   pickerMode = mode;
   swapTargetIdx = idx;
   muscleFilter = "All";
+  clearTimeout(pickerSearchTimer);
+  pickerSearchTimer = null;
   document.getElementById("picker-heading").textContent =
     mode === "swap" ? "Swap Exercise for Today" : "Exercise Library (200+)";
   document.getElementById("pick-search").value = "";
@@ -412,10 +417,14 @@ function openPicker(mode, idx = null) {
   renderPickerList();
   document.getElementById("picker-overlay").classList.add("open");
   setTimeout(() => document.getElementById("pick-search").focus(), 40);
+  if (window.GODMODE_BG) window.GODMODE_BG.syncModalState();
 }
 
 function closePicker() {
+  clearTimeout(pickerSearchTimer);
+  pickerSearchTimer = null;
   document.getElementById("picker-overlay").classList.remove("open");
+  if (window.GODMODE_BG) window.GODMODE_BG.syncModalState();
 }
 
 function renderMuscleChips() {
@@ -425,25 +434,64 @@ function renderMuscleChips() {
   `).join("");
 }
 
-function renderPickerList() {
-  const q = document.getElementById("pick-search").value.trim().toLowerCase();
-  const pool = [...db.customEx, ...EXERCISES_DB];
-  const matches = pool.filter(e =>
-    (muscleFilter === "All" || e.muscle === muscleFilter) &&
-    (!q || e.name.toLowerCase().includes(q) || e.muscle.toLowerCase().includes(q))
-  );
+function debouncedPickerRender() {
+  clearTimeout(pickerSearchTimer);
+  pickerSearchTimer = setTimeout(renderPickerList, 120);
+}
 
-  document.getElementById("pick-list").innerHTML = matches.length
-    ? matches.map(e => `
-        <div class="pick-row" onclick="addPickedEx('${e.name.replace(/'/g, "\\'")}', '${e.muscle}')">
-          <div>
-            <div style="font-weight:600; font-size:0.88rem;">${e.name}</div>
-            <div class="muted">${e.muscle}</div>
-          </div>
-          <span class="lift-title" style="font-weight:700; font-size:0.82rem;">${pickerMode === "swap" ? "Swap" : "+ Add"}</span>
-        </div>
-      `).join("")
-    : `<p class="muted" style="padding:10px;">No match found. Add custom below.</p>`;
+function renderPickerList() {
+  const listEl = document.getElementById("pick-list");
+  if (!listEl) return;
+
+  const q = (document.getElementById("pick-search")?.value || "").trim().toLowerCase();
+  const activeMuscle = muscleFilter || "All";
+  const source = [...db.customEx, ...EXERCISES_DB];
+  const filtered = source.filter((item) => {
+    const name = typeof item === "string" ? item : (item.name || "");
+    const muscle = typeof item === "string" ? "" : (item.muscle || "");
+    const matchesMuscle = activeMuscle === "All" || muscle.toLowerCase() === activeMuscle.toLowerCase();
+    const matchesQuery = !q || name.toLowerCase().includes(q) || muscle.toLowerCase().includes(q);
+    return matchesMuscle && matchesQuery;
+  });
+
+  const slice = filtered.slice(0, 35);
+  if (!slice.length) {
+    listEl.innerHTML = `<div class="muted" style="padding:12px 6px;">No matching exercises. Add a custom one below.</div>`;
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  slice.forEach((item) => {
+    const name = typeof item === "string" ? item : (item.name || "Lift");
+    const muscle = typeof item === "string" ? "General" : (item.muscle || "General");
+    const row = document.createElement("div");
+    row.className = "pick-row";
+
+    const nameLabel = document.createElement("span");
+    const strong = document.createElement("strong");
+    strong.textContent = name;
+    nameLabel.appendChild(strong);
+    row.appendChild(nameLabel);
+
+    const muscleLabel = document.createElement("span");
+    muscleLabel.className = "muted";
+    muscleLabel.textContent = muscle;
+    row.appendChild(muscleLabel);
+
+    row.onclick = () => addPickedEx(name, muscle);
+    frag.appendChild(row);
+  });
+
+  listEl.innerHTML = "";
+  listEl.appendChild(frag);
+
+  if (filtered.length > 35) {
+    const note = document.createElement("div");
+    note.className = "muted";
+    note.style.padding = "8px";
+    note.textContent = `Showing top 35 of ${filtered.length} — type in search to filter.`;
+    listEl.appendChild(note);
+  }
 }
 
 function createCustomEx() {
