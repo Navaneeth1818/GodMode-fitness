@@ -1,4 +1,4 @@
-const CACHE_NAME = "godmode-pwa-v13";
+const CACHE_NAME = "godmode-pwa-v14";
 const ASSETS = [
   "./",
   "./index.html",
