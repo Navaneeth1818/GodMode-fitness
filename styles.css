@@ -1,10 +1,10 @@
 :root {
   --bg: #090102;
-  --glass: rgba(24, 8, 11, 0.58);
-  --glass-strong: rgba(34, 10, 14, 0.78);
-  --glass-hover: rgba(255, 255, 255, 0.11);
-  --glass-border: rgba(239, 68, 68, 0.22);
-  --glass-highlight: rgba(254, 202, 202, 0.28);
+  --glass: rgba(24, 8, 11, 0.72);
+  --glass-strong: rgba(20, 7, 10, 0.92);
+  --glass-hover: rgba(255, 255, 255, 0.10);
+  --glass-border: rgba(239, 68, 68, 0.25);
+  --glass-highlight: rgba(254, 202, 202, 0.30);
   --primary: #dc2626;
   --primary-deep: #991b1b;
   --accent: #ef4444;
@@ -21,13 +21,12 @@
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 1. AMOLED MODE (Deep #000 blacks + crisp bright/light contrast) */
 body[data-theme="amoled"] {
   --bg: #000000;
-  --glass: rgba(12, 12, 14, 0.64);
-  --glass-strong: rgba(18, 18, 22, 0.84);
+  --glass: rgba(14, 14, 16, 0.88);
+  --glass-strong: rgba(12, 12, 14, 0.96);
   --glass-hover: rgba(255, 255, 255, 0.12);
-  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.18);
   --glass-highlight: rgba(255, 255, 255, 0.34);
   --primary: #e2e8f0;
   --primary-deep: #94a3b8;
@@ -44,13 +43,12 @@ body[data-theme="amoled"] .glass-primary {
   border-color: rgba(255, 255, 255, 0.7);
 }
 
-/* 2. FOREST PASTEL MODE (Artistic soft greens & woodland glass) */
 body[data-theme="forest"] {
   --bg: #07100c;
-  --glass: rgba(16, 34, 26, 0.56);
-  --glass-strong: rgba(20, 44, 34, 0.78);
+  --glass: rgba(16, 34, 26, 0.82);
+  --glass-strong: rgba(12, 26, 20, 0.94);
   --glass-hover: rgba(187, 247, 208, 0.12);
-  --glass-border: rgba(134, 239, 172, 0.22);
+  --glass-border: rgba(134, 239, 172, 0.24);
   --glass-highlight: rgba(220, 252, 231, 0.32);
   --primary: #4ade80;
   --primary-deep: #16a34a;
@@ -70,11 +68,10 @@ body[data-theme="forest"] .glass-primary {
   border-color: rgba(220, 252, 231, 0.55);
 }
 
-/* 3. BEAST MODE (Aggressive deep red + black + fire/lightning) */
 body[data-theme="beast"] {
   --bg: #090102;
-  --glass: rgba(26, 6, 9, 0.6);
-  --glass-strong: rgba(38, 8, 12, 0.82);
+  --glass: rgba(26, 6, 9, 0.82);
+  --glass-strong: rgba(20, 5, 8, 0.95);
   --glass-border: rgba(239, 68, 68, 0.28);
   --glass-highlight: rgba(254, 202, 202, 0.32);
   --primary: #ef4444;
@@ -85,11 +82,10 @@ body[data-theme="beast"] {
   --clock-color: #fca5a5;
 }
 
-/* 4. RANDOM THEME MODE */
 body[data-theme="random"] {
   --bg: #07080e;
-  --glass: rgba(18, 21, 36, 0.58);
-  --glass-strong: rgba(24, 28, 48, 0.8);
+  --glass: rgba(18, 21, 36, 0.82);
+  --glass-strong: rgba(14, 17, 29, 0.95);
   --glass-border: rgba(255, 255, 255, 0.18);
   --glass-highlight: rgba(255, 255, 255, 0.3);
   --primary: #f97316;
@@ -116,15 +112,6 @@ body {
   position: relative;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  transition: background 0.25s ease, color 0.2s ease;
-}
-
-/* Aggressive Display Styling for GOD MODE */
-.god-title {
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-style: italic;
 }
 
 .svg-ico {
@@ -140,7 +127,6 @@ body {
   flex-shrink: 0;
 }
 
-/* Background Canvas */
 .cinema-bg {
   position: fixed;
   top: 0;
@@ -158,17 +144,13 @@ body {
   width: 100%;
   height: 100%;
   display: block;
-  transform: scale(1.04);
 }
 
-/* Header */
 .glass-header {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(8, 8, 12, 0.66);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  background: rgba(8, 8, 12, 0.92);
   padding: 12px 16px;
   border-bottom: 1px solid var(--glass-border);
   display: flex;
@@ -193,11 +175,9 @@ body {
   border-radius: 8px;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, rgba(239, 68, 68, 0.35), rgba(15, 15, 20, 0.8));
+  background: rgba(239, 68, 68, 0.22);
   border: 1px solid var(--glass-highlight);
   color: var(--accent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 14px rgba(239, 68, 68, 0.25);
-  transform: skewX(-8deg);
 }
 
 .brand b {
@@ -211,10 +191,9 @@ body {
   letter-spacing: 0.05em;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--glass-border);
   color: var(--muted);
-  backdrop-filter: blur(12px);
 }
 
 .container {
@@ -223,16 +202,10 @@ body {
 
 .view {
   display: none;
-  animation: iosEnter 0.24s var(--ease-ios);
 }
 
 .view.active {
   display: block;
-}
-
-@keyframes iosEnter {
-  from { opacity: 0; transform: translateY(8px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .glass-card,
@@ -241,25 +214,24 @@ body {
   --mx: 50%;
   --my: 0%;
   position: relative;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%),
-    var(--glass-strong);
+  background: var(--glass-strong);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 18px rgba(0, 0, 0, 0.38);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   border-radius: var(--radius);
   padding: 14px 15px;
   margin-bottom: 12px;
 }
 
-.interactive-glass:hover {
-  transform: translateY(-2px);
-  border-color: var(--glass-highlight);
+.glass-hero {
+  background: linear-gradient(155deg, rgba(220, 38, 38, 0.16), rgba(10, 10, 14, 0.94) 65%);
+  border-radius: 20px;
+  padding: 16px;
 }
 
 .card-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 10px;
   gap: 8px;
 }
@@ -277,7 +249,6 @@ body {
   line-height: 1.35;
 }
 
-/* Bouncy Glass Buttons */
 button {
   font-family: inherit;
   font-weight: 700;
@@ -289,37 +260,25 @@ button {
   justify-content: center;
   gap: 5px;
   touch-action: manipulation;
-  transition: transform 0.24s var(--spring), background 0.18s ease, border-color 0.18s ease;
-}
-
-button:hover {
-  transform: translateY(-1.5px) scale(1.02);
+  transition: transform 0.16s var(--spring), background 0.15s ease;
 }
 
 button:active {
-  transform: scale(0.93);
+  transform: scale(0.95);
 }
 
 .glass-btn {
   background: rgba(255, 255, 255, 0.08);
   color: var(--text);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(12px);
   padding: 8px 12px;
   font-size: 0.8rem;
-}
-
-.glass-btn:hover {
-  background: var(--glass-hover);
-  border-color: var(--glass-highlight);
 }
 
 .glass-primary {
   background: linear-gradient(180deg, var(--primary), var(--primary-deep));
   color: #fff;
   border: 1px solid var(--glass-highlight);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 20px rgba(0, 0, 0, 0.35);
   padding: 10px 14px;
   font-size: 0.86rem;
   width: 100%;
@@ -329,7 +288,6 @@ button:active {
   background: linear-gradient(135deg, #dc2626, #991b1b);
   color: #fff;
   border: 1px solid rgba(254, 202, 202, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px rgba(220, 38, 38, 0.35);
   padding: 9px 13px;
   font-size: 0.82rem;
   text-transform: uppercase;
@@ -358,7 +316,6 @@ button:active {
   border-radius: 10px;
 }
 
-/* Vibe & Theme Chips */
 .vibe-row,
 .ref-chips,
 .theme-grid {
@@ -380,7 +337,7 @@ button:active {
 .theme-option {
   padding: 11px 12px;
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--glass-border);
   color: var(--text);
   justify-content: flex-start;
@@ -388,35 +345,29 @@ button:active {
 }
 
 .theme-option.active {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.16);
   border-color: var(--glass-highlight);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 
 .vibe-chip,
 .ref-chip {
-  font-size: 0.71rem;
-  padding: 5px 11px;
+  font-size: 0.72rem;
+  padding: 6px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--muted);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(10px);
   font-variant-numeric: tabular-nums;
 }
 
 .vibe-chip.active {
-  background: rgba(239, 68, 68, 0.24);
-  color: #fecaca;
-  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(239, 68, 68, 0.28);
+  color: #ffffff;
+  border-color: var(--glass-highlight);
 }
 
 .ref-chips {
   margin-top: 7px;
-}
-
-.ref-chip {
-  color: #e5e7eb;
 }
 
 .ref-chip.pr {
@@ -426,7 +377,7 @@ button:active {
 }
 
 .ref-chip.open {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.18);
   border-color: var(--glass-highlight);
   color: #ffffff;
 }
@@ -436,12 +387,11 @@ button:active {
   margin-top: 8px;
   padding: 9px 11px;
   border-radius: 12px;
-  background: rgba(5, 5, 8, 0.74);
+  background: #07070b;
   border: 1px solid var(--glass-border);
   font-size: 0.75rem;
   color: #f3f4f6;
   line-height: 1.45;
-  animation: iosEnter 0.2s var(--ease-ios);
 }
 
 .ref-detail.show {
@@ -486,23 +436,20 @@ button:active {
 }
 
 input {
-  background: rgba(5, 5, 8, 0.72);
+  background: #07070b;
   border: 1px solid var(--glass-border);
   color: var(--text);
   border-radius: 12px;
-  padding: 9px 12px;
-  font-size: 0.87rem;
+  padding: 10px 12px;
+  font-size: 0.9rem;
   width: 100%;
   outline: none;
-  backdrop-filter: blur(10px);
 }
 
 input:focus {
   border-color: var(--glass-highlight);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
 }
 
-/* Set Rows */
 .set-head,
 .set-line {
   display: grid;
@@ -529,7 +476,7 @@ input:focus {
 }
 
 .set-line.done {
-  background: rgba(16, 185, 129, 0.15);
+  background: rgba(16, 185, 129, 0.16);
   border-color: rgba(52, 211, 153, 0.35);
 }
 
@@ -547,7 +494,7 @@ input:focus {
   border-radius: 9px;
   font-size: 0.73rem;
   font-weight: 800;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text);
   border: 1px solid var(--glass-border);
 }
@@ -562,7 +509,7 @@ input:focus {
   width: 34px;
   height: 30px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--muted);
   border: 1px solid var(--glass-border);
 }
@@ -577,13 +524,15 @@ input:focus {
   position: sticky;
   top: 56px;
   z-index: 20;
+  background: var(--glass-strong);
+  padding: 11px 13px;
 }
 
 .rest-strip {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(5, 5, 8, 0.65);
+  background: #07070b;
   border: 1px solid var(--glass-border);
   padding: 6px 10px;
   border-radius: 12px;
@@ -601,7 +550,6 @@ input:focus {
   color: var(--clock-color);
 }
 
-/* Floating Session Pill */
 .glass-mini {
   display: none;
   position: fixed;
@@ -614,10 +562,7 @@ input:focus {
   gap: 14px;
   z-index: 35;
   background: var(--glass-strong);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid var(--glass-highlight);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 28px rgba(0, 0, 0, 0.55);
   border-radius: 999px;
   padding: 8px 16px;
   justify-content: space-between;
@@ -625,7 +570,6 @@ input:focus {
   cursor: pointer;
 }
 
-/* Centered Floating Pill Navigation Dock (6 Tabs) */
 .dock-wrap {
   position: fixed;
   bottom: 14px;
@@ -644,11 +588,8 @@ input:focus {
   gap: 2px;
   padding: 5px;
   border-radius: 999px;
-  background: rgba(12, 12, 16, 0.78);
-  backdrop-filter: blur(24px) saturate(175%);
-  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  background: rgba(10, 10, 14, 0.95);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 14px 34px rgba(0, 0, 0, 0.6);
 }
 
 .dock-btn {
@@ -665,78 +606,71 @@ input:focus {
 .dock-ico {
   width: 17px;
   height: 17px;
-  transition: transform 0.28s var(--spring);
-}
-
-.dock-btn:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.06);
-  transform: translateY(-2px) scale(1.05);
 }
 
 .dock-btn.active {
   color: #fff;
   background: var(--dock-active-bg);
   border: 1px solid var(--dock-active-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
-.dock-btn.active .dock-ico {
-  transform: scale(1.12);
-}
-
+/* Single-layer full-screen sheet on mobile — no nested scroll container or dvh jump */
 .overlay {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.88);
-  align-items: flex-end;
-  justify-content: center;
+  background: #060609;
   z-index: 60;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 14px 96px;
 }
 
 .overlay.open {
-  display: flex;
+  display: block;
 }
 
 .glass-sheet {
-  background: #0d0e15;
-  border-top: 1px solid var(--glass-highlight);
+  background: #0c0d14;
+  border: 1px solid var(--glass-border);
   width: 100%;
   max-width: 480px;
-  height: 92dvh;
-  max-height: 92dvh;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  border-radius: 22px 22px 0 0;
-  padding: 16px 16px 32px;
+  margin: 0 auto;
+  border-radius: 18px;
+  padding: 14px;
+}
+
+#pick-muscles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0;
 }
 
 #pick-list {
-  max-height: 56dvh;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  margin-top: 6px;
 }
 
 .pick-row {
-  padding: 10px 8px;
+  padding: 11px 8px;
   border-bottom: 1px solid var(--glass-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   cursor: pointer;
 }
 
-.pick-row:hover {
+.pick-row:active {
   background: var(--glass-hover);
 }
 
 .split-subcard {
-  background: rgba(255, 255, 255, 0.045);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   padding: 10px;
-  margin-top: 7px;
+  margin-top: 8px;
 }
 
 .list-divider {
@@ -753,9 +687,9 @@ input:focus {
 .lift-title {
   color: var(--clock-color);
 }
-/* Step 2: Calendar, Progress Bars & Select */
+
 .glass-select {
-  background: rgba(5, 5, 8, 0.72);
+  background: #07070b;
   border: 1px solid var(--glass-border);
   color: var(--text);
   border-radius: 12px;
@@ -778,7 +712,6 @@ input:focus {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--primary), var(--accent));
-  transition: width 0.3s var(--ease-ios);
 }
 
 .cal-weekdays,
@@ -799,7 +732,7 @@ input:focus {
 .cal-cell {
   aspect-ratio: 1 / 1;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid transparent;
   color: var(--text);
   font-size: 0.78rem;
@@ -819,14 +752,13 @@ input:focus {
 }
 
 .cal-cell.trained {
-  background: rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.12);
   border-color: var(--glass-border);
 }
 
 .cal-cell.selected {
   background: var(--dock-active-bg);
   border-color: var(--dock-active-border);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .cal-dot {
