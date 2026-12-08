@@ -4,13 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090102" />
-  <title>GOD MODE — Aggressive Overload Tracker</title>
+  <title>GOD MODE — Overload &amp; Physique Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
 </head>
-<body data-theme="beast">
+<body data-theme="beast" data-mat-palette="crimson">
   <div class="cinema-bg" aria-hidden="true">
     <canvas id="bg-canvas"></canvas>
   </div>
@@ -23,7 +26,9 @@
       <path d="M3 11 12 3l9 8v9h-6v-6H9v6H3v-9z" />
     </symbol>
     <symbol id="ico-splits" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
-      <path d="M3 5h18M3 12h18M3 19h12" />
+      <rect x="3" y="4" width="18" height="5" rx="1" />
+      <rect x="3" y="12" width="12" height="4" rx="1" />
+      <path d="M18 14h3M19.5 12.5v3" />
     </symbol>
     <symbol id="ico-workout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square">
       <path d="M5 7v10M19 7v10M2 10v4M22 10v4M5 12h14" />
@@ -34,6 +39,10 @@
     </symbol>
     <symbol id="ico-stats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
       <path d="M4 20V10M10 20V4M16 20v-8M22 20v-5" />
+    </symbol>
+    <symbol id="ico-you" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5" />
     </symbol>
     <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
       <circle cx="12" cy="12" r="3" />
@@ -46,101 +55,109 @@
     <symbol id="ico-play" viewBox="0 0 24 24" fill="currentColor">
       <polygon points="7 5 20 12 7 19 7 5" />
     </symbol>
-    <symbol id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
-      <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16M3 12a9 9 0 0 1 15.36-6.36L21 8" />
-    </symbol>
   </svg>
 
   <header class="glass-header">
-    <div class="brand">
+    <div class="brand" id="brand-crest-btn" title="GOD MODE">
       <span class="brand-mark"><svg class="svg-ico"><use href="#ico-god-crest" /></svg></span>
-      <span>GOD<b>MODE</b></span>
+      <span class="brand-wordmark">GOD<b>MODE</b></span>
     </div>
     <span class="glass-pill" id="header-theme-pill">BEAST MODE</span>
   </header>
 
+  <div id="gm-toast-banner" class="gm-toast" aria-live="polite"></div>
+
+  <!-- HOME (Decluttered + Auto-Rotating Quote Window) -->
   <div id="view-home" class="container view active">
     <div class="glass-hero">
-      <div class="vibe-row">
-        <button class="vibe-chip active" data-vibe="overload" onclick="setVibe('overload')">Ruthless Overload</button>
-        <button class="vibe-chip" data-vibe="size" onclick="setVibe('size')">Heavy Frame</button>
-        <button class="vibe-chip" data-vibe="focus" onclick="setVibe('focus')">Zero Mercy</button>
-      </div>
-      <div class="hero-quote" id="home-quote"></div>
-      <div class="hero-actions">
-        <button class="glass-btn btn-sm" onclick="nextQuote()">
-          <svg class="svg-ico-sm"><use href="#ico-refresh" /></svg> Next Command
-        </button>
+      <div class="hero-top-row">
+        <span class="mini-tag">AUTO-WINDOW • 6S</span>
         <button class="glass-fire btn-sm" onclick="quickStartLatest()">
           <svg class="svg-ico-sm"><use href="#ico-play" /></svg> Enter Arena
         </button>
       </div>
+      <div class="hero-quote-wrap">
+        <div class="hero-quote" id="home-quote"></div>
+      </div>
     </div>
 
     <div class="kpi-grid">
-      <div class="glass-card kpi"><div class="kpi-num" id="kpi-sessions">0</div><div class="kpi-lbl">Sessions</div></div>
-      <div class="glass-card kpi"><div class="kpi-num" id="kpi-vol">0 kg</div><div class="kpi-lbl">Total Tonnage</div></div>
-      <div class="glass-card kpi"><div class="kpi-num" id="kpi-prs">0</div><div class="kpi-lbl">PRs Destroyed</div></div>
+      <div class="glass-card kpi" id="kpi-vol-card">
+        <div class="kpi-num" id="kpi-vol">0 kg</div>
+        <div class="kpi-lbl">Tonnage</div>
+      </div>
+      <div class="glass-card kpi">
+        <div class="kpi-num" id="kpi-sessions">0</div>
+        <div class="kpi-lbl">Sessions</div>
+      </div>
+      <div class="glass-card kpi">
+        <div class="kpi-num" id="kpi-prs">0</div>
+        <div class="kpi-lbl">PRs</div>
+      </div>
     </div>
 
     <div class="glass-card">
       <div class="card-head">
-        <div class="card-title">Your Splits</div>
-        <button class="glass-btn btn-sm" onclick="switchTab('programs')">+ Build</button>
+        <div class="card-title">Splits</div>
+        <button class="glass-btn btn-sm" onclick="switchTab('programs')">+ Forge</button>
       </div>
       <div id="home-splits"></div>
     </div>
 
     <div class="glass-card">
-      <div class="card-title" style="margin-bottom:8px;">Recent Battles</div>
+      <div class="card-title" style="margin-bottom:8px;">Recent Sessions</div>
       <div id="home-recent"></div>
     </div>
   </div>
 
+  <!-- SPLITS -->
   <div id="view-programs" class="container view">
     <div class="glass-card">
-      <div class="card-title" style="margin-bottom:8px;">Forge New Program</div>
+      <div class="card-title" style="margin-bottom:8px;">New Program</div>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="prog-input" placeholder="Program name (e.g., Iron Mass Protocol)" onkeydown="if(event.key==='Enter') createProgram()" />
-        <button class="glass-primary" style="width:auto; white-space:nowrap;" onclick="createProgram()">+ Forge</button>
+        <input type="text" id="prog-input" placeholder="e.g., Hulk Mass Split" onkeydown="if(event.key==='Enter') createProgram()" />
+        <button class="glass-primary" style="width:auto; white-space:nowrap;" onclick="createProgram()">+ Create</button>
       </div>
     </div>
     <div id="programs-list"></div>
   </div>
 
+  <!-- FULL-SCREEN SPLIT EDITOR -->
   <div id="view-split-editor" class="container view">
     <div class="glass-card">
       <div class="card-head">
         <div class="card-title" id="split-sheet-title">Edit Split</div>
-        <button class="glass-btn btn-sm" id="btn-back-splits">← Back to Splits</button>
+        <button class="glass-btn btn-sm" id="btn-back-splits">← Splits</button>
       </div>
-      <input type="text" id="split-name-inp" placeholder="Split / Day name" oninput="onSplitNameInput(this.value)" style="margin-bottom:10px;" />
-      <button class="glass-primary" id="btn-open-split-picker">+ Add Lift to Split</button>
+      <input type="text" id="split-name-inp" placeholder="Day name (e.g., Push A)" oninput="onSplitNameInput(this.value)" style="margin-bottom:10px;" />
+      <button class="glass-primary" id="btn-open-split-picker">+ Add Lift</button>
     </div>
     <div id="split-ex-box"></div>
   </div>
 
+  <!-- FULL-SCREEN EXERCISE PICKER -->
   <div id="view-picker" class="container view">
     <div class="glass-card">
       <div class="card-head">
-        <div class="card-title" id="picker-heading">Exercise Arsenal</div>
+        <div class="card-title" id="picker-heading">Select Lift</div>
         <button class="glass-btn btn-sm" id="btn-close-picker">← Back</button>
       </div>
-      <input type="text" id="pick-search" placeholder="Search exercise or muscle..." oninput="renderPickerList()" style="margin-bottom:8px;" />
+      <input type="text" id="pick-search" placeholder="Search lift or muscle..." oninput="renderPickerList()" style="margin-bottom:8px;" />
       <div id="pick-muscles"></div>
       <div style="display:flex; gap:6px; margin-top:10px;">
-        <input type="text" id="custom-ex-inp" placeholder="Custom exercise name..." />
+        <input type="text" id="custom-ex-inp" placeholder="Custom lift name..." />
         <button class="glass-btn" id="btn-add-custom-ex">+ Add</button>
       </div>
     </div>
     <div class="glass-card" id="pick-list"></div>
   </div>
 
+  <!-- ARENA / WORKOUT -->
   <div id="view-workout" class="container view">
-    <div id="workout-idle" class="glass-card" style="text-align:center; padding:28px 14px;">
-      <div class="card-title" style="margin-bottom:6px;">No Active Warfare</div>
-      <p class="muted" style="margin-bottom:14px;">Launch a split from Home/Splits or start an unscripted session.</p>
-      <button class="glass-primary" onclick="startBlankWorkout()">Start Unscripted Session</button>
+    <div id="workout-idle" class="glass-card" style="text-align:center; padding:26px 14px;">
+      <div class="card-title" style="margin-bottom:6px;">Arena Ready</div>
+      <p class="muted" style="margin-bottom:14px;">Start a split from Home or run an open session.</p>
+      <button class="glass-primary" onclick="startBlankWorkout()">Start Open Session</button>
     </div>
 
     <div id="workout-active" style="display:none;">
@@ -181,54 +198,135 @@
     </div>
   </div>
 
+  <!-- LIFTS (Decluttered) -->
   <div id="view-exercises" class="container view">
     <div class="glass-card">
-      <div class="card-title" style="margin-bottom:8px;">Lift Intel &amp; Search</div>
-      <input type="text" id="dir-search" placeholder="Search any exercise to see PR &amp; last session..." oninput="renderDirectory()" />
-      <div id="dir-muscles" style="display:flex; gap:5px; overflow-x:auto; padding-top:8px;"></div>
+      <div class="card-title" style="margin-bottom:8px;">Lift Intel</div>
+      <input type="text" id="dir-search" placeholder="Search lift..." oninput="renderDirectory()" />
+      <div id="dir-muscles" class="muscle-strip"></div>
     </div>
     <div id="dir-list"></div>
   </div>
 
+  <!-- STATS (Streaks + Bar Chart + Overload Intelligence) -->
   <div id="view-stats" class="container view">
-    <div class="glass-card" style="text-align:center; padding:26px 14px;">
-      <div class="card-title" style="margin-bottom:6px;">Calendar &amp; Weekly Analytics</div>
-      <p class="muted">Loading monthly calendar, weekly tonnage comparison, and lift progression...</p>
+    <div class="glass-card" id="stats-dynamic-root">
+      <div class="card-title" style="margin-bottom:6px;">Performance &amp; Intelligence</div>
+      <p class="muted">Calculating streaks, volume bars, and overload targets...</p>
     </div>
   </div>
 
-  <div id="view-settings" class="container view">
+  <!-- YOU (Profile Onboarding + Body Measurements & Gain Celebrations) -->
+  <div id="view-you" class="container view">
     <div class="glass-card">
       <div class="card-head">
-        <div class="card-title">Visual &amp; Motion Theme</div>
-        <button class="glass-btn btn-sm" onclick="rerollRandomTheme()">↻ Reroll Colors</button>
+        <div class="card-title">Lifter Profile</div>
+        <span class="glass-pill" id="you-bmi-pill">READY</span>
       </div>
-      <p class="muted" style="margin-bottom:10px;">Switches UI glass tint and background kinetic motion together.</p>
+      <p class="muted" style="margin-bottom:10px;">Update your core stats and date of birth anytime.</p>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-lbl" for="you-age">Age</label>
+          <input type="number" id="you-age" inputmode="numeric" placeholder="21" />
+        </div>
+        <div>
+          <label class="field-lbl" for="you-dob">Date of Birth</label>
+          <input type="date" id="you-dob" />
+        </div>
+        <div>
+          <label class="field-lbl" for="you-height">Height (cm)</label>
+          <input type="number" id="you-height" inputmode="decimal" placeholder="178" />
+        </div>
+        <div>
+          <label class="field-lbl" for="you-weight">Weight (kg)</label>
+          <input type="number" id="you-weight" inputmode="decimal" step="0.1" placeholder="85.0" />
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label class="field-lbl" for="you-notes">Health &amp; Training Focus</label>
+        <input type="text" id="you-notes" placeholder="e.g., Bulking upper frame, watch lower back, 3L+ water" />
+      </div>
+      <button class="glass-primary" style="margin-top:10px;" id="btn-save-profile">Save Profile</button>
+    </div>
+
+    <div class="glass-card">
+      <div class="card-head">
+        <div class="card-title">Body Measurements</div>
+        <span class="muted" id="meas-last-date">No log yet</span>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-lbl" for="m-arms">Arms (in)</label>
+          <input type="number" id="m-arms" inputmode="decimal" step="0.1" placeholder="15.0" />
+        </div>
+        <div>
+          <label class="field-lbl" for="m-waist">Waist (in)</label>
+          <input type="number" id="m-waist" inputmode="decimal" step="0.1" placeholder="36.0" />
+        </div>
+        <div>
+          <label class="field-lbl" for="m-stomach">Stomach (in)</label>
+          <input type="number" id="m-stomach" inputmode="decimal" step="0.1" placeholder="40.0" />
+        </div>
+        <div>
+          <label class="field-lbl" for="m-legs">Legs / Thigh (in)</label>
+          <input type="number" id="m-legs" inputmode="decimal" step="0.1" placeholder="24.0" />
+        </div>
+        <div>
+          <label class="field-lbl" for="m-chest">Chest (in)</label>
+          <input type="number" id="m-chest" inputmode="decimal" step="0.1" placeholder="42.0" />
+        </div>
+        <div>
+          <label class="field-lbl" for="m-bw">Bodyweight (kg)</label>
+          <input type="number" id="m-bw" inputmode="decimal" step="0.1" placeholder="85.0" />
+        </div>
+      </div>
+      <button class="glass-primary" style="margin-top:10px;" id="btn-log-measurements">Log Measurements</button>
+      <div id="measurements-history" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- CONFIG / THEMES / CLOUD -->
+  <div id="view-settings" class="container view">
+    <div class="glass-card">
+      <div class="card-title" style="margin-bottom:4px;">Theme Engine</div>
+      <p class="muted" style="margin-bottom:10px;">Pitch-black AMOLED, Forest, Beast, or dynamic Material You palettes.</p>
       <div class="theme-grid">
-        <button class="theme-option" data-theme-btn="amoled" onclick="applyTheme('amoled')">● AMOLED Void</button>
-        <button class="theme-option" data-theme-btn="forest" onclick="applyTheme('forest')">● Forest Pastel</button>
-        <button class="theme-option active" data-theme-btn="beast" onclick="applyTheme('beast')">● Beast Mode</button>
-        <button class="theme-option" data-theme-btn="random" onclick="applyTheme('random')">● Random Chaos</button>
+        <button class="theme-option" data-theme-btn="amoled" onclick="applyTheme('amoled')">● AMOLED Pitch</button>
+        <button class="theme-option" data-theme-btn="forest" onclick="applyTheme('forest')">● Forest</button>
+        <button class="theme-option active" data-theme-btn="beast" onclick="applyTheme('beast')">● Beast</button>
+        <button class="theme-option" data-theme-btn="material" onclick="applyTheme('material')">● Material You</button>
+      </div>
+
+      <div id="material-palette-box" class="mat-palette-box" style="display:none;">
+        <div class="field-lbl" style="margin-top:12px;">Material You Color Pairing</div>
+        <div class="mat-swatches">
+          <button type="button" class="mat-chip active" data-mat="crimson" onclick="setMaterialPalette('crimson')">Crimson Pulse</button>
+          <button type="button" class="mat-chip" data-mat="cobalt" onclick="setMaterialPalette('cobalt')">Cobalt Surge</button>
+          <button type="button" class="mat-chip" data-mat="emerald" onclick="setMaterialPalette('emerald')">Emerald Volt</button>
+          <button type="button" class="mat-chip" data-mat="amber" onclick="setMaterialPalette('amber')">Amber Forge</button>
+          <button type="button" class="mat-chip" data-mat="violet" onclick="setMaterialPalette('violet')">Violet Core</button>
+        </div>
       </div>
     </div>
 
     <div class="glass-card" id="cloud-account-box"></div>
 
     <div class="glass-card">
-      <div class="card-title" style="margin-bottom:6px;">Local Data Control</div>
-      <p class="muted" style="margin-bottom:10px;">Export a JSON backup of your programs and workout logs anytime.</p>
+      <div class="card-title" style="margin-bottom:6px;">Backup &amp; Reset</div>
       <div style="display:flex; gap:8px;">
         <button class="glass-btn" style="flex:1;" onclick="exportBackupJSON()">Export JSON</button>
-        <button class="glass-danger" onclick="clearAllLocalData()">Wipe Local Data</button>
+        <button class="glass-danger" onclick="clearAllLocalData()">Wipe Local</button>
       </div>
     </div>
   </div>
 
+  <!-- MINI SESSION PILL -->
   <div id="mini-workout" class="glass-mini" onclick="switchTab('workout')">
     <span style="font-size:0.8rem; font-weight:800; text-transform:uppercase;" id="mini-title">Active Session</span>
     <span class="clock" style="font-size:0.96rem;" id="mini-clock">00:00</span>
   </div>
 
+  <!-- FLOATING BOTTOM DOCK -->
   <div class="dock-wrap">
     <nav class="glass-pill-dock" aria-label="Primary Navigation">
       <button class="dock-btn nav-btn active" data-tab="home" onclick="switchTab('home')">
@@ -251,11 +349,25 @@
         <svg class="dock-ico"><use href="#ico-stats" /></svg>
         <span>Stats</span>
       </button>
+      <button class="dock-btn nav-btn" data-tab="you" onclick="switchTab('you')">
+        <svg class="dock-ico"><use href="#ico-you" /></svg>
+        <span>You</span>
+      </button>
       <button class="dock-btn nav-btn" data-tab="settings" onclick="switchTab('settings')">
         <svg class="dock-ico"><use href="#ico-settings" /></svg>
         <span>Config</span>
       </button>
     </nav>
+  </div>
+
+  <!-- THEMED IN-APP MODAL (Confirm / Alert / Gain Celebration / First-Login Setup) -->
+  <div id="gm-modal-backdrop" class="gm-modal-backdrop" aria-hidden="true">
+    <div class="gm-modal-card" role="dialog" aria-modal="true" aria-labelledby="gm-modal-title">
+      <div class="gm-modal-badge" id="gm-modal-badge">SYSTEM</div>
+      <div class="gm-modal-title" id="gm-modal-title">Confirm Action</div>
+      <div class="gm-modal-body" id="gm-modal-body"></div>
+      <div class="gm-modal-actions" id="gm-modal-actions"></div>
+    </div>
   </div>
 
   <script src="./bg.js"></script>
@@ -264,11 +376,38 @@
   <script type="module" src="./cloud.js"></script>
   <script>
     const THEME_LABELS = {
-      amoled: "AMOLED VOID",
-      forest: "FOREST PASTEL",
+      amoled: "AMOLED PITCH",
+      forest: "FOREST",
       beast: "BEAST MODE",
-      random: "RANDOM CHAOS"
+      material: "MATERIAL YOU"
     };
+
+    const MAT_LABELS = {
+      crimson: "CRIMSON PULSE",
+      cobalt: "COBALT SURGE",
+      emerald: "EMERALD VOLT",
+      amber: "AMBER FORGE",
+      violet: "VIOLET CORE"
+    };
+
+    let matSwitchCount = 0;
+
+    function setMaterialPalette(paletteKey) {
+      document.body.dataset.matPalette = paletteKey;
+      localStorage.setItem("godmode_mat_palette", paletteKey);
+      document.querySelectorAll("[data-mat]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mat === paletteKey);
+      });
+      if ((document.body.dataset.theme || "beast") === "material") {
+        const pill = document.getElementById("header-theme-pill");
+        if (pill) pill.textContent = MAT_LABELS[paletteKey] || "MATERIAL YOU";
+      }
+      matSwitchCount += 1;
+      if (matSwitchCount >= 5 && typeof window.gmShowToast === "function") {
+        matSwitchCount = 0;
+        window.gmShowToast("EASTER EGG: Dynamic Material color engine locked in.");
+      }
+    }
 
     function applyTheme(mode) {
       document.body.dataset.theme = mode;
@@ -276,14 +415,17 @@
       document.querySelectorAll("[data-theme-btn]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.themeBtn === mode);
       });
-      const pill = document.getElementById("header-theme-pill");
-      if (pill) pill.textContent = THEME_LABELS[mode] || "GOD MODE";
-      if (window.GODMODE_BG) window.GODMODE_BG.setTheme(mode);
-    }
+      const matBox = document.getElementById("material-palette-box");
+      if (matBox) matBox.style.display = mode === "material" ? "block" : "none";
 
-    function rerollRandomTheme() {
-      if (window.GODMODE_BG) window.GODMODE_BG.rerollRandom();
-      applyTheme("random");
+      const matKey = document.body.dataset.matPalette || "crimson";
+      const pill = document.getElementById("header-theme-pill");
+      if (pill) {
+        pill.textContent = mode === "material"
+          ? (MAT_LABELS[matKey] || "MATERIAL YOU")
+          : (THEME_LABELS[mode] || "GOD MODE");
+      }
+      if (window.GODMODE_BG) window.GODMODE_BG.setTheme(mode);
     }
 
     function exportBackupJSON() {
@@ -295,14 +437,27 @@
       a.download = `godmode-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      if (typeof window.gmShowToast === "function") {
+        window.gmShowToast("Backup JSON exported.");
+      }
     }
 
-    function clearAllLocalData() {
-      if (!confirm("Wipe all local programs and workout logs?")) return;
+    async function clearAllLocalData() {
+      const ok = await window.gmConfirm({
+        badge: "WARNING",
+        title: "Wipe Local Storage?",
+        message: "This clears local programs, logs, and profile measurements on this device. Cloud data stays untouched until synced.",
+        confirmText: "Wipe Local",
+        danger: true
+      });
+      if (!ok) return;
       localStorage.removeItem("ironlog_v3");
+      localStorage.removeItem("godmode_profile_v1");
       location.reload();
     }
 
+    const savedMat = localStorage.getItem("godmode_mat_palette") || "crimson";
+    setMaterialPalette(savedMat);
     const savedTheme = localStorage.getItem("godmode_theme") || "beast";
     applyTheme(savedTheme);
 
