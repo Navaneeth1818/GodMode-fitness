@@ -8,14 +8,13 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
 </head>
 <body data-theme="beast">
-  <!-- Theme-Reactive Kinetic Gym Canvas -->
   <div class="cinema-bg" aria-hidden="true">
     <canvas id="bg-canvas"></canvas>
   </div>
 
-  <!-- Aggressive Jagged SVG Icon Sprites -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
     <symbol id="ico-god-crest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" stroke-linejoin="miter">
       <polygon points="13 2 3 14 11 14 9 22 21 10 13 10 15 2" />
@@ -60,7 +59,6 @@
     <span class="glass-pill" id="header-theme-pill">BEAST MODE</span>
   </header>
 
-  <!-- 1. HOME -->
   <div id="view-home" class="container view active">
     <div class="glass-hero interactive-glass">
       <div class="vibe-row">
@@ -99,7 +97,6 @@
     </div>
   </div>
 
-  <!-- 2. PROGRAMS & SPLITS -->
   <div id="view-programs" class="container view">
     <div class="glass-card interactive-glass">
       <div class="card-title" style="margin-bottom:8px;">Forge New Program</div>
@@ -111,7 +108,6 @@
     <div id="programs-list"></div>
   </div>
 
-  <!-- 3. ACTIVE WORKOUT -->
   <div id="view-workout" class="container view">
     <div id="workout-idle" class="glass-card interactive-glass" style="text-align:center; padding:28px 14px;">
       <div class="card-title" style="margin-bottom:6px;">No Active Warfare</div>
@@ -157,7 +153,6 @@
     </div>
   </div>
 
-  <!-- 4. EXERCISES DIRECTORY -->
   <div id="view-exercises" class="container view">
     <div class="glass-card interactive-glass">
       <div class="card-title" style="margin-bottom:8px;">Lift Intel &amp; Search</div>
@@ -167,15 +162,13 @@
     <div id="dir-list"></div>
   </div>
 
-  <!-- 5. STATS / CALENDAR PLACEHOLDER (STEP 2) -->
   <div id="view-stats" class="container view">
     <div class="glass-card interactive-glass" style="text-align:center; padding:26px 14px;">
-      <div class="card-title" style="margin-bottom:6px;">Calendar &amp; Weekly Analytics (Step 2)</div>
-      <p class="muted">Next up: interactive monthly calendar, weekly tonnage comparison, muscle set breakdown, and lift progression.</p>
+      <div class="card-title" style="margin-bottom:6px;">Calendar &amp; Weekly Analytics</div>
+      <p class="muted">Loading monthly calendar, weekly tonnage comparison, and lift progression...</p>
     </div>
   </div>
 
-  <!-- 6. SETTINGS PAGE (THEMES + FUTURE LOGIN/LOGOUT + DATA) -->
   <div id="view-settings" class="container view">
     <div class="glass-card interactive-glass">
       <div class="card-head">
@@ -208,7 +201,6 @@
     <span class="clock" style="font-size:0.96rem;" id="mini-clock">00:00</span>
   </div>
 
-  <!-- Centered Floating Pill Dock -->
   <div class="dock-wrap">
     <nav class="glass-pill-dock" aria-label="Primary Navigation">
       <button class="dock-btn nav-btn active" data-tab="home" onclick="switchTab('home')">
@@ -238,7 +230,6 @@
     </nav>
   </div>
 
-  <!-- SPLIT BLUEPRINT MODAL -->
   <div class="overlay" id="split-overlay" onclick="if(event.target===this) closeSplitModal()">
     <div class="glass-sheet">
       <div class="card-head">
@@ -247,21 +238,20 @@
       </div>
       <input type="text" id="split-name-inp" placeholder="Split / Day name" oninput="onSplitNameInput(this.value)" style="margin-bottom:10px;" />
       <div id="split-ex-box"></div>
-      <button class="glass-primary" style="margin-top:8px;" onclick="openPicker('split')">+ Add Lift to Split</button>
+      <button class="glass-primary" style="margin-top:10px;" onclick="openPicker('split')">+ Add Lift to Split</button>
     </div>
   </div>
 
-  <!-- EXERCISE PICKER MODAL -->
   <div class="overlay" id="picker-overlay" onclick="if(event.target===this) closePicker()">
     <div class="glass-sheet">
       <div class="card-head">
-        <div class="card-title" id="picker-heading">Exercise Arsenal (200+)</div>
+        <div class="card-title" id="picker-heading">Exercise Arsenal</div>
         <button class="glass-btn btn-sm" onclick="closePicker()">Close</button>
       </div>
-      <input type="text" id="pick-search" placeholder="Search exercise or muscle..." oninput="debouncedPickerRender()" style="margin-bottom:8px;" />
-      <div id="pick-muscles" style="display:flex; gap:5px; overflow-x:auto; padding-bottom:8px;"></div>
+      <input type="text" id="pick-search" placeholder="Search exercise or muscle..." oninput="renderPickerList()" style="margin-bottom:6px;" />
+      <div id="pick-muscles"></div>
       <div id="pick-list"></div>
-      <div style="display:flex; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--glass-border);">
+      <div style="display:flex; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid var(--glass-border);">
         <input type="text" id="custom-ex-inp" placeholder="Custom exercise name..." />
         <button class="glass-btn" onclick="createCustomEx()">+ Add</button>
       </div>
@@ -272,7 +262,6 @@
   <script src="./app.js"></script>
   <script src="./stats.js"></script>
   <script type="module" src="./cloud.js"></script>
-  <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js")); }</script>
   <script>
     const THEME_LABELS = {
       amoled: "AMOLED VOID",
@@ -314,22 +303,16 @@
       location.reload();
     }
 
-    let sheenPending = false;
-    document.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse" || sheenPending) return;
-      sheenPending = true;
-      requestAnimationFrame(() => {
-        sheenPending = false;
-        const target = e.target.closest(".interactive-glass, .glass-hero, .glass-card");
-        if (!target) return;
-        const rect = target.getBoundingClientRect();
-        target.style.setProperty("--mx", `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
-        target.style.setProperty("--my", `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
-      });
-    }, { passive: true });
-
     const savedTheme = localStorage.getItem("godmode_theme") || "beast";
     applyTheme(savedTheme);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Service worker registration skipped:", err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
