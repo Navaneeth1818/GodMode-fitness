@@ -60,7 +60,7 @@
   </header>
 
   <div id="view-home" class="container view active">
-    <div class="glass-hero interactive-glass">
+    <div class="glass-hero">
       <div class="vibe-row">
         <button class="vibe-chip active" data-vibe="overload" onclick="setVibe('overload')">Ruthless Overload</button>
         <button class="vibe-chip" data-vibe="size" onclick="setVibe('size')">Heavy Frame</button>
@@ -78,12 +78,12 @@
     </div>
 
     <div class="kpi-grid">
-      <div class="glass-card kpi interactive-glass"><div class="kpi-num" id="kpi-sessions">0</div><div class="kpi-lbl">Sessions</div></div>
-      <div class="glass-card kpi interactive-glass"><div class="kpi-num" id="kpi-vol">0 kg</div><div class="kpi-lbl">Total Tonnage</div></div>
-      <div class="glass-card kpi interactive-glass"><div class="kpi-num" id="kpi-prs">0</div><div class="kpi-lbl">PRs Destroyed</div></div>
+      <div class="glass-card kpi"><div class="kpi-num" id="kpi-sessions">0</div><div class="kpi-lbl">Sessions</div></div>
+      <div class="glass-card kpi"><div class="kpi-num" id="kpi-vol">0 kg</div><div class="kpi-lbl">Total Tonnage</div></div>
+      <div class="glass-card kpi"><div class="kpi-num" id="kpi-prs">0</div><div class="kpi-lbl">PRs Destroyed</div></div>
     </div>
 
-    <div class="glass-card interactive-glass">
+    <div class="glass-card">
       <div class="card-head">
         <div class="card-title">Your Splits</div>
         <button class="glass-btn btn-sm" onclick="switchTab('programs')">+ Build</button>
@@ -91,14 +91,14 @@
       <div id="home-splits"></div>
     </div>
 
-    <div class="glass-card interactive-glass">
+    <div class="glass-card">
       <div class="card-title" style="margin-bottom:8px;">Recent Battles</div>
       <div id="home-recent"></div>
     </div>
   </div>
 
   <div id="view-programs" class="container view">
-    <div class="glass-card interactive-glass">
+    <div class="glass-card">
       <div class="card-title" style="margin-bottom:8px;">Forge New Program</div>
       <div style="display:flex; gap:8px;">
         <input type="text" id="prog-input" placeholder="Program name (e.g., Iron Mass Protocol)" onkeydown="if(event.key==='Enter') createProgram()" />
@@ -108,8 +108,38 @@
     <div id="programs-list"></div>
   </div>
 
+  <!-- Dedicated Full-Screen Split Editor Page (Zero Overlays) -->
+  <div id="view-split-editor" class="container view">
+    <div class="glass-card">
+      <div class="card-head">
+        <div class="card-title" id="split-sheet-title">Edit Split</div>
+        <button class="glass-btn btn-sm" onclick="closeSplitEditor()">← Back to Splits</button>
+      </div>
+      <input type="text" id="split-name-inp" placeholder="Split / Day name" oninput="onSplitNameInput(this.value)" style="margin-bottom:10px;" />
+      <button class="glass-primary" onclick="openSplitPickerPage()">+ Add Lift to Split</button>
+    </div>
+    <div id="split-ex-box"></div>
+  </div>
+
+  <!-- Dedicated Full-Screen Exercise Picker Page (Zero Overlays) -->
+  <div id="view-picker" class="container view">
+    <div class="glass-card">
+      <div class="card-head">
+        <div class="card-title" id="picker-heading">Exercise Arsenal</div>
+        <button class="glass-btn btn-sm" onclick="closePickerPage()">← Back</button>
+      </div>
+      <input type="text" id="pick-search" placeholder="Search exercise or muscle..." oninput="renderPickerList()" style="margin-bottom:8px;" />
+      <div id="pick-muscles"></div>
+      <div style="display:flex; gap:6px; margin-top:10px;">
+        <input type="text" id="custom-ex-inp" placeholder="Custom exercise name..." />
+        <button class="glass-btn" onclick="createCustomEx()">+ Add</button>
+      </div>
+    </div>
+    <div class="glass-card" id="pick-list"></div>
+  </div>
+
   <div id="view-workout" class="container view">
-    <div id="workout-idle" class="glass-card interactive-glass" style="text-align:center; padding:28px 14px;">
+    <div id="workout-idle" class="glass-card" style="text-align:center; padding:28px 14px;">
       <div class="card-title" style="margin-bottom:6px;">No Active Warfare</div>
       <p class="muted" style="margin-bottom:14px;">Launch a split from Home/Splits or start an unscripted session.</p>
       <button class="glass-primary" onclick="startBlankWorkout()">Start Unscripted Session</button>
@@ -147,14 +177,14 @@
       <div id="w-exercises"></div>
 
       <div style="display:flex; gap:8px; margin-top:10px;">
-        <button class="glass-primary" onclick="openPicker('workout')">+ Add / Swap Lift</button>
+        <button class="glass-primary" onclick="openWorkoutPickerPage()">+ Add / Swap Lift</button>
         <button class="glass-danger" onclick="discardWorkout()">Discard</button>
       </div>
     </div>
   </div>
 
   <div id="view-exercises" class="container view">
-    <div class="glass-card interactive-glass">
+    <div class="glass-card">
       <div class="card-title" style="margin-bottom:8px;">Lift Intel &amp; Search</div>
       <input type="text" id="dir-search" placeholder="Search any exercise to see PR &amp; last session..." oninput="renderDirectory()" />
       <div id="dir-muscles" style="display:flex; gap:5px; overflow-x:auto; padding-top:8px;"></div>
@@ -163,14 +193,14 @@
   </div>
 
   <div id="view-stats" class="container view">
-    <div class="glass-card interactive-glass" style="text-align:center; padding:26px 14px;">
+    <div class="glass-card" style="text-align:center; padding:26px 14px;">
       <div class="card-title" style="margin-bottom:6px;">Calendar &amp; Weekly Analytics</div>
       <p class="muted">Loading monthly calendar, weekly tonnage comparison, and lift progression...</p>
     </div>
   </div>
 
   <div id="view-settings" class="container view">
-    <div class="glass-card interactive-glass">
+    <div class="glass-card">
       <div class="card-head">
         <div class="card-title">Visual &amp; Motion Theme</div>
         <button class="glass-btn btn-sm" onclick="rerollRandomTheme()">↻ Reroll Colors</button>
@@ -184,9 +214,9 @@
       </div>
     </div>
 
-    <div class="glass-card interactive-glass" id="cloud-account-box"></div>
+    <div class="glass-card" id="cloud-account-box"></div>
 
-    <div class="glass-card interactive-glass">
+    <div class="glass-card">
       <div class="card-title" style="margin-bottom:6px;">Local Data Control</div>
       <p class="muted" style="margin-bottom:10px;">Export a JSON backup of your programs and workout logs anytime.</p>
       <div style="display:flex; gap:8px;">
@@ -228,34 +258,6 @@
         <span>Config</span>
       </button>
     </nav>
-  </div>
-
-  <div class="overlay" id="split-overlay" onclick="if(event.target===this) closeSplitModal()">
-    <div class="glass-sheet">
-      <div class="card-head">
-        <div class="card-title" id="split-sheet-title">Edit Split</div>
-        <button class="glass-btn btn-sm" onclick="closeSplitModal()">Done</button>
-      </div>
-      <input type="text" id="split-name-inp" placeholder="Split / Day name" oninput="onSplitNameInput(this.value)" style="margin-bottom:10px;" />
-      <div id="split-ex-box"></div>
-      <button class="glass-primary" style="margin-top:10px;" onclick="openPicker('split')">+ Add Lift to Split</button>
-    </div>
-  </div>
-
-  <div class="overlay" id="picker-overlay" onclick="if(event.target===this) closePicker()">
-    <div class="glass-sheet">
-      <div class="card-head">
-        <div class="card-title" id="picker-heading">Exercise Arsenal</div>
-        <button class="glass-btn btn-sm" onclick="closePicker()">Close</button>
-      </div>
-      <input type="text" id="pick-search" placeholder="Search exercise or muscle..." oninput="renderPickerList()" style="margin-bottom:6px;" />
-      <div id="pick-muscles"></div>
-      <div id="pick-list"></div>
-      <div style="display:flex; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid var(--glass-border);">
-        <input type="text" id="custom-ex-inp" placeholder="Custom exercise name..." />
-        <button class="glass-btn" onclick="createCustomEx()">+ Add</button>
-      </div>
-    </div>
   </div>
 
   <script src="./bg.js"></script>
